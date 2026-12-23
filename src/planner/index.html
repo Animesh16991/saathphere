@@ -1627,14 +1627,122 @@
 
   <script src="/planner/js/app.js"></script>
 
-  <!-- Saathphere multi-tenant bootstrap for the planner. Minimal in Task 3:
-       updates page title + greeting using loaded config; redirects to 404
-       when a slug in the URL has no matching paid wedding. Deep tenant-data
-       plumbing (defaultData → config, dashboard counters, master triage)
-       ships in Tasks 4-6 as the signup wizard + theme system come online. -->
+  <!-- Saathphere multi-tenant bootstrap for the planner.
+       Task 3 did shallow title+greeting. This extension overlays the full
+       config onto data.profile + top hero banner + sidebar so the whole
+       dashboard reads the tenant's wedding instead of the inherited
+       Mitali-Animesh defaults. -->
   <script>
     (function () {
       if (!window.saathphereReady) return;
+
+      function fmtDateRange(startISO, endISO) {
+        if (!startISO) return '';
+        try {
+          var s = new Date(startISO + 'T00:00:00');
+          if (!endISO || endISO === startISO) {
+            return s.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+          }
+          var e = new Date(endISO + 'T00:00:00');
+          if (s.getFullYear() === e.getFullYear() && s.getMonth() === e.getMonth()) {
+            return s.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+                 + '–' + e.getDate() + ', ' + e.getFullYear();
+          }
+          return s.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+               + ' – ' + e.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        } catch (x) { return ''; }
+      }
+
+      function cityFromAddress(addr) {
+        if (!addr) return '';
+        var parts = addr.split(',').map(function (p) { return p.trim(); }).filter(Boolean);
+        // Prefer second-to-last non-numeric chunk as the city
+        for (var i = parts.length - 2; i >= 0; i--) {
+          if (!/^\d/.test(parts[i])) return parts[i];
+        }
+        return parts[0] || '';
+      }
+
+      function overlayConfigOnData(cfg) {
+        if (typeof data === 'undefined') return;
+        var couple     = (cfg.brideName || '') + ' & ' + (cfg.groomName || '');
+        var dateBanner = fmtDateRange(cfg.mainStartDate, cfg.mainEndDate);
+        var mainCity   = cfg.brideSide || cityFromAddress(cfg.mainVenue && cfg.mainVenue.address) || '';
+        var recCity    = cfg.receptionVenue ? cityFromAddress(cfg.receptionVenue.address) : '';
+        var locBanner  = (cfg.mainVenue && cfg.mainVenue.name)
+          ? cfg.mainVenue.name + (mainCity ? ', ' + mainCity : '')
+          : (mainCity || '');
+
+        data.profile = Object.assign({}, data.profile || {}, {
+          brideName:    cfg.brideName,
+          groomName:    cfg.groomName,
+          brideCity:    cfg.brideSide || '',
+          groomCity:    cfg.groomSide || '',
+          dateBanner:   dateBanner,
+          locBanner:    locBanner,
+          countdownIso: (cfg.mainStartDate || '2027-01-22') + 'T07:00',
+          hashtag:      '#' + (cfg.brideName || '').replace(/[^A-Za-z0-9]/g, '')
+                        + (cfg.groomName || '').replace(/[^A-Za-z0-9]/g, ''),
+          currency:     '₹',
+          ownerGreet:   couple
+        });
+
+        // Also overlay the first venue in venuesList (if exists) so the
+        // Venues & Maps tab shows the tenant's main venue not Vijan Mahal.
+        if (Array.isArray(data.venuesList) && data.venuesList[0] && cfg.mainVenue) {
+          data.venuesList[0] = Object.assign({}, data.venuesList[0], {
+            name:    cfg.mainVenue.name,
+            city:    mainCity,
+            address: cfg.mainVenue.address || '',
+            mapUrl:  cfg.mainVenue.mapUrl  || '',
+            contacts: cfg.contacts || data.venuesList[0].contacts,
+            photos:  cfg.coverPhotoUrl ? [cfg.coverPhotoUrl] : data.venuesList[0].photos
+          });
+        }
+        if (Array.isArray(data.venuesList) && cfg.receptionVenue) {
+          if (data.venuesList[1]) {
+            data.venuesList[1] = Object.assign({}, data.venuesList[1], {
+              name:    cfg.receptionVenue.name,
+              city:    recCity,
+              address: cfg.receptionVenue.address || '',
+              mapUrl:  cfg.receptionVenue.mapUrl || ''
+            });
+          }
+        } else if (Array.isArray(data.venuesList) && !cfg.receptionVenue && data.venuesList.length > 1) {
+          // Tenant has no reception venue — drop the inherited one
+          data.venuesList = data.venuesList.slice(0, 1);
+        }
+
+        if (typeof saveData === 'function') saveData(data);
+      }
+
+      function paintHeroBanner(cfg) {
+        var couple = (cfg.brideName || '') + ' & ' + (cfg.groomName || '');
+        var dateBanner = fmtDateRange(cfg.mainStartDate, cfg.mainEndDate);
+        var mainName = cfg.mainVenue && cfg.mainVenue.name || '';
+        var mainCity = cfg.brideSide || '';
+
+        var namesEl = document.querySelector('.wh-names');
+        if (namesEl) namesEl.innerHTML = (cfg.brideName || '') + ' <span class="amp">&amp;</span> ' + (cfg.groomName || '');
+
+        var subEl = document.querySelector('.wh-sub');
+        if (subEl) {
+          var parts = [];
+          if (dateBanner) parts.push('🏰 ' + dateBanner + (mainName ? ' · ' + mainName : ''));
+          if (cfg.receptionDate) {
+            var recEl = cfg.receptionVenue && cfg.receptionVenue.name ? cfg.receptionVenue.name : 'Reception';
+            try {
+              var rd = new Date(cfg.receptionDate + 'T00:00:00')
+                .toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+              parts.push('🥂 ' + rd + ' · ' + recEl);
+            } catch (x) {}
+          }
+          subEl.innerHTML = parts.join('&nbsp;|&nbsp;');
+        }
+
+        document.title = couple + ' — Saathphere Planner';
+      }
+
       window.saathphereReady.then(function (cfg) {
         var slug = window.saathphereSlug;
         if (slug && !cfg) {
@@ -1643,11 +1751,17 @@
           return;
         }
         if (!cfg) return;   // root planner path — leave inherited demo state
-        var couple = (cfg.brideName || '') + ' & ' + (cfg.groomName || '');
-        document.title = couple + ' — Saathphere Planner';
-        // Nudge the greeting if the element is present
-        var greet = document.getElementById('greetName');
-        if (greet) greet.textContent = couple;
+
+        overlayConfigOnData(cfg);
+        paintHeroBanner(cfg);
+
+        // Re-render the sidebar + any profile-dependent chrome. Some render
+        // functions may not exist until after app.js has fully loaded, so
+        // guard each call.
+        try { if (typeof applyWeddingProfile === 'function') applyWeddingProfile(); } catch (e) {}
+        try { if (typeof updateCountdown    === 'function') updateCountdown(); }    catch (e) {}
+        try { if (typeof renderVenuesManager === 'function') renderVenuesManager(); } catch (e) {}
+        try { if (typeof renderDashboard    === 'function') renderDashboard(); }   catch (e) {}
       }).catch(function (e) { console.warn('Saathphere planner bootstrap error', e); });
     })();
   </script>
