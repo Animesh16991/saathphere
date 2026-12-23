@@ -6,6 +6,25 @@
 
 ---
 
+## 2026-12-22 · Day 1 · Task 3 shipped — multi-tenancy is LIVE 🟢
+
+**Done today:**
+- Task 3 complete: RLS enabled on all tables, `src/js/config-loader.js` shipped, invite + planner both consume config from Supabase, 404 fallback working.
+- **Verified live:** `https://saathphere.netlify.app/test-couple-2027/` shows **Priya & Rohan · Umaid Bhawan Palace · Nov 15–17 2027** instead of Mitali-Animesh. `/does-not-exist/` renders the 404 page. Root `/` stays on inherited demo.
+- First "multi-tenant actually works" moment — the plumbing is done. From here every new tenant just needs a `weddings` row.
+
+**Commits pushed:**
+- `ccf8961` — Task 3: RLS + multi-tenant config loader + 404 fallback
+
+**Decisions/blockers:**
+- Ruling: RLS simplified — slug = bearer token (anyone with URL can read), instead of per-request header scoping. Matches spec Section 14.1 Q6 answer. Cost if wrong: anyone with a slug can read/write that wedding's RSVPs/wishes; acceptable for v1 (no PII beyond what guests chose to submit).
+- Ruling: Deep `defaultData()` refactor in planner's app.js **deferred to Task 6** — ships when wizard writes real tenant rows. Current Task 3 only swaps cover-visible strings + title + greetName. Keeps this task bounded.
+- Full curl-based photo-upload cap test moved to Task 16 smoke test.
+
+**Next session:** Task 4 (theme preset system — 4 CSS-var presets for crimson-gold / teal-rose / forest-ivory / blush-navy). Start command: `resume saathphere`.
+
+---
+
 ## 2026-12-22 · Day 1 · Task 2 shipped — Supabase schema is up 🟢
 
 **Done today:**

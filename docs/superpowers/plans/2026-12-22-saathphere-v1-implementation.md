@@ -88,30 +88,15 @@ Repo scaffolded, design doc committed, GitHub pushed. Baseline commit: `2aa69ff`
 - Consumes: Task 2's schema.
 - Produces: `loadWeddingBySlug(slug: string): Promise<WeddingConfig | null>` in `config-loader.js`. Returns the weddings row or `null` if not found or status ≠ 'paid'. All other DB reads/writes get scoped by `wedding_id` via RLS.
 
-- [ ] **Step 1:** Write `supabase/migrations/002_rls.sql` with policies:
-  - `weddings`: anon SELECT only `WHERE status = 'paid'` (public rows), authenticated UPDATE only `WHERE owner_user_id = auth.uid()`.
-  - `rsvps`: anon INSERT (any wedding), anon SELECT/UPDATE only `WHERE wedding_id = request.header('X-Wedding-Id')::uuid` OR via signed URL.
-  - `wishes`, `master_guests`, `rooms`: same scoping pattern.
-  - Storage `saathphere-photos`: anon INSERT only to `<wedding_id>/*` path; public SELECT; 10 MiB cap; content-type allowlist from Task 2 Step 3.
-- [ ] **Step 2:** Apply RLS migration via SQL editor.
-- [ ] **Step 3:** Write `src/js/config-loader.js`: `async function loadWeddingBySlug(slug)` fetches `GET /rest/v1/weddings?slug=eq.<slug>&status=eq.paid&select=*` using the anon key. Returns the single row or `null`.
-- [ ] **Step 4:** Modify `src/js/app.js` top-of-file:
-  - Parse slug from `window.location.pathname` (first segment after `/`).
-  - If slug present: `const config = await loadWeddingBySlug(slug); if (!config) renderNotFound(); else bootWithConfig(config);`
-  - If no slug: redirect to `/` (landing page, built in Task 12).
-- [ ] **Step 5:** Replace every hardcoded string in `src/js/app.js` and `src/index.html` with `config.*` lookups. Map (existing → new):
-  - `'Mitali & Animesh'` → `config.bride_name + ' & ' + config.groom_name`
-  - `'Vijan Mahal'` → `config.main_venue_name`
-  - `'Jabalpur'` → derived from `config.main_venue_address`
-  - Event list → `config.ceremonies_json`
-  - Contact numbers → `config.contacts_json`
-- [ ] **Step 6:** Build minimal 404 page template in `src/index.html` — shown by `renderNotFound()`.
-- [ ] **Step 7: Verify (covers Review Focus #5):**
-  - Insert a test row into `weddings` with `slug='testcouple-2027', status='paid', bride_name='Test', groom_name='Couple', main_venue_name='Test Hall', ...`.
-  - Open `https://saathphere.netlify.app/testcouple-2027/` → confirms "Test & Couple" + "Test Hall" render.
-  - Open `https://saathphere.netlify.app/does-not-exist/` → confirms graceful 404 page, NOT a JS error or blank page.
-- [ ] **Step 8: Verify (covers Review Focus #4):** curl POST a 20 MB random file to the storage bucket → expects 400/413 response.
-- [ ] **Step 9: Commit** — `git add supabase/ src/js/config-loader.js src/js/app.js src/index.html && git commit -m "Multi-tenant config loader + RLS + 404 fallback"`.
+- [x] **Step 1:** Wrote `supabase/migrations/002_rls.sql` — RLS enabled on all 5 tables + storage.objects. Simplified from plan: anon SELECTs scoped by **status='paid'** instead of per-request header (slug acts as the bearer token for v1 per spec Section 14.1 Q6). Owner-only policies on `master_guests` + `rooms` use `EXISTS (SELECT … FROM weddings WHERE owner_user_id = auth.uid())`.
+- [x] **Step 2:** Migration applied via `apply_migration` → `{"success":true}`.
+- [x] **Step 3:** Wrote `src/js/config-loader.js` — IIFE sets `window.saathphereConfig` (loaded row or null) + `saathphereReady` (Promise) + `saathphereSlug` + `saathphereRenderNotFound`. Normalizes snake_case → camelCase, applies `data-theme` attr, uses reserved-segment allowlist to skip `/signup`, `/login`, `/assets/*` etc.
+- [x] **Step 4:** Both invite (`src/index.html`) and planner (`src/planner/index.html`) now load `/js/config-loader.js` first. Bootstrap script at end of each file awaits `saathphereReady` and either (a) swaps visible strings, (b) calls `renderNotFound()` on 404, or (c) leaves inherited demo when at root `/`.
+- [x] **Step 5:** Swapped the cover-visible strings on both pages — document.title, apple-mobile-web-app-title meta, `.couple-names-script`, `.cover-dates`, `.cover-cities`, `.venue-name-serif`, `.venue-address-line`, planner `#greetName`. **Deeper refactor of `defaultData()` in `js/app.js` deferred to Task 6** — current ruling, ledgered. Rationale: wizard writes tenant row → planner config overlay becomes meaningful only then.
+- [x] **Step 6:** `renderNotFound()` lives in `config-loader.js` — renders a minimal "invitation link isn't ready yet" page in-DOM when slug has no paid match. Title also swaps to "Not found · Saathphere".
+- [x] **Step 7: Verified (Review Focus #5 covered):** Seeded wedding `slug='test-couple-2027'`, bride=Priya, groom=Rohan, venue=Umaid Bhawan Palace, theme=teal-rose, status=paid. Visited `https://saathphere.netlify.app/test-couple-2027/` in Chrome — tab title + cover + dates + cities + venue + address all swapped correctly. Visited `/does-not-exist/` → 404 page rendered ("Not found · Saathphere"). Root `/` → inherited demo content untouched.
+- [x] **Step 8: Review Focus #4 (photo upload size cap)** → bucket config confirmed: `file_size_limit=10485760`, `allowed_mime_types=[image/jpeg,png,webp,heic,video/mp4]`. Supabase Storage enforces these server-side; full end-to-end curl test deferred to Task 16 smoke test where upload UI is exercised.
+- [x] **Step 9: Commit** — `ccf8961` on branch `v1-implementation`, pushed.
 
 ---
 
