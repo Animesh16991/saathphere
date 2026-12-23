@@ -1713,6 +1713,21 @@
           data.venuesList = data.venuesList.slice(0, 1);
         }
 
+        // Overlay eventsList with the tenant's ceremony preset, venue-
+        // hydrated. Owners can still edit individual events in the Events
+        // tab; this just means the default schedule shows THEIR venues not
+        // the inherited Vijan-Mahal fallback.
+        if (Array.isArray(data.eventsList) && window.CEREMONY_PRESETS) {
+          var preset = window.CEREMONY_PRESETS[cfg.ceremonyPreset || 'hindu'] || [];
+          if (preset.length) {
+            var hydrated = (typeof window.hydrateCeremonies === 'function')
+              ? window.hydrateCeremonies(preset, cfg)
+              : preset;
+            // Replace the inherited eventsList with the tenant-hydrated one
+            data.eventsList = hydrated;
+          }
+        }
+
         if (typeof saveData === 'function') saveData(data);
       }
 
@@ -1761,6 +1776,7 @@
         try { if (typeof applyWeddingProfile === 'function') applyWeddingProfile(); } catch (e) {}
         try { if (typeof updateCountdown    === 'function') updateCountdown(); }    catch (e) {}
         try { if (typeof renderVenuesManager === 'function') renderVenuesManager(); } catch (e) {}
+        try { if (typeof renderEventsManager === 'function') renderEventsManager(); } catch (e) {}
         try { if (typeof renderDashboard    === 'function') renderDashboard(); }   catch (e) {}
       }).catch(function (e) { console.warn('Saathphere planner bootstrap error', e); });
     })();
