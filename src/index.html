@@ -7,10 +7,14 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Mitali & Animesh">
+  <meta name="apple-mobile-web-app-title" content="Saathphere">
   <meta name="format-detection" content="telephone=no">
   <link rel="apple-touch-icon" href="./assets/photos/together/cover-boardwalk-cropped.jpeg">
-  <title>Mitali &amp; Animesh — Wedding Invitation</title>
+  <title>Saathphere — Wedding Invitation</title>
+
+  <!-- Saathphere multi-tenant config loader — must run first so later scripts
+       can read window.saathphereConfig / window.saathphereReady. -->
+  <script src="/js/config-loader.js"></script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1458,6 +1462,80 @@
       btn.style.display = 'none';
       document.getElementById('optionalWishDone').style.display = 'block';
     }
+  </script>
+
+  <!-- ==========================================================================
+       Saathphere multi-tenant bootstrap — runs AFTER the inherited invite JS
+       mounts the DOM. If the URL carries a slug and the wedding is paid,
+       we overwrite the cover-visible fields (names, dates, venue) with the
+       tenant's actual data. If the slug exists but no paid wedding matches,
+       we 404. Reserved paths (`/`, `/signup`, etc.) are left untouched so
+       the inherited Mitali-Animesh demo still renders at root until Task 12.
+       ========================================================================== -->
+  <script>
+    (function () {
+      function formatDateRange(startISO, endISO) {
+        if (!startISO) return '';
+        try {
+          var opts = { month: 'long', day: 'numeric', year: 'numeric' };
+          var start = new Date(startISO + 'T00:00:00');
+          if (!endISO || endISO === startISO) {
+            return start.toLocaleDateString('en-US', opts);
+          }
+          var end = new Date(endISO + 'T00:00:00');
+          var sameYear  = start.getFullYear() === end.getFullYear();
+          var sameMonth = sameYear && start.getMonth() === end.getMonth();
+          if (sameMonth) {
+            return start.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })
+                 + ' – ' + end.getDate() + ', ' + end.getFullYear();
+          }
+          return start.toLocaleDateString('en-US', opts) + ' – ' + end.toLocaleDateString('en-US', opts);
+        } catch (e) { return ''; }
+      }
+
+      function cityLine(cfg) {
+        var parts = [cfg.brideSide, cfg.groomSide].filter(function (p) { return p && p.trim(); });
+        return parts.join(' & ');
+      }
+
+      function setText(selector, value) {
+        if (!value) return;
+        var el = document.querySelector(selector);
+        if (el) el.textContent = value;
+      }
+
+      function setMeta(name, value) {
+        if (!value) return;
+        var el = document.querySelector('meta[name="' + name + '"]');
+        if (el) el.setAttribute('content', value);
+      }
+
+      function applyConfig(cfg) {
+        var couple = (cfg.brideName || '') + ' & ' + (cfg.groomName || '');
+        document.title = couple + ' — Wedding Invitation';
+        setMeta('apple-mobile-web-app-title', couple);
+        setText('.couple-names-script', couple);
+        setText('.cover-dates', formatDateRange(cfg.mainStartDate, cfg.mainEndDate));
+        setText('.cover-cities', cityLine(cfg));
+        if (cfg.mainVenue && cfg.mainVenue.name) {
+          setText('.venue-name-serif', cfg.mainVenue.name);
+          if (cfg.mainVenue.address) setText('.venue-address-line', cfg.mainVenue.address);
+        }
+      }
+
+      if (!window.saathphereReady) return;   // config-loader didn't initialize
+      window.saathphereReady.then(function (cfg) {
+        var slug = window.saathphereSlug;
+        if (slug && !cfg) {
+          // Slug in URL but no matching paid wedding → graceful 404
+          window.saathphereRenderNotFound &&
+            window.saathphereRenderNotFound('Couldn\'t find a Saathphere wedding at "/' + slug + '/".');
+          return;
+        }
+        if (cfg) applyConfig(cfg);
+        // No slug + no config → leave inherited demo content (root path)
+      }).catch(function (e) { console.warn('Saathphere bootstrap error', e); });
+    })();
   </script>
 </body>
 </html>

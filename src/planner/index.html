@@ -3,11 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SaatPhereAM — Dynamic Hindu Wedding Planner Manager</title>
+  <title>Saathphere — Wedding Planner</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Marcellus&family=Cinzel+Decorative:wght@700;900&family=Kalam:wght@400;700&family=Inter:wght@400;500;600;700&family=Yatra+One&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/theme.css" />
+
+  <!-- Saathphere multi-tenant config loader. Runs first so js/app.js can
+       read window.saathphereConfig once its promise resolves. The planner's
+       deeper config integration (overriding defaultData with tenant fields)
+       lands in Task 6 alongside the signup wizard that writes tenant rows. -->
+  <script src="/js/config-loader.js"></script>
 </head>
 <body>
 
@@ -1616,5 +1622,30 @@
   </div>
 
   <script src="js/app.js"></script>
+
+  <!-- Saathphere multi-tenant bootstrap for the planner. Minimal in Task 3:
+       updates page title + greeting using loaded config; redirects to 404
+       when a slug in the URL has no matching paid wedding. Deep tenant-data
+       plumbing (defaultData → config, dashboard counters, master triage)
+       ships in Tasks 4-6 as the signup wizard + theme system come online. -->
+  <script>
+    (function () {
+      if (!window.saathphereReady) return;
+      window.saathphereReady.then(function (cfg) {
+        var slug = window.saathphereSlug;
+        if (slug && !cfg) {
+          window.saathphereRenderNotFound &&
+            window.saathphereRenderNotFound('Couldn\'t find a Saathphere wedding at "/' + slug + '/".');
+          return;
+        }
+        if (!cfg) return;   // root planner path — leave inherited demo state
+        var couple = (cfg.brideName || '') + ' & ' + (cfg.groomName || '');
+        document.title = couple + ' — Saathphere Planner';
+        // Nudge the greeting if the element is present
+        var greet = document.getElementById('greetName');
+        if (greet) greet.textContent = couple;
+      }).catch(function (e) { console.warn('Saathphere planner bootstrap error', e); });
+    })();
+  </script>
 </body>
 </html>
