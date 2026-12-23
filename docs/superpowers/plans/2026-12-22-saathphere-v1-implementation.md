@@ -51,12 +51,12 @@ Repo scaffolded, design doc committed, GitHub pushed. Baseline commit: `2aa69ff`
 **Interfaces:**
 - Produces: a working copy of the existing wedding app at `src/`, still hardcoded to Mitali-Animesh for now.
 
-- [ ] **Step 1:** Copy `C:\Users\anime\Desktop\wedding\{index.html, js, css, assets}` into `C:\Users\anime\Desktop\saathphere\src\` with `cp -r` (preserve folder structure).
-- [ ] **Step 2:** Write `netlify.toml` with: `publish = "src"`, `functions = "netlify/functions"`, and a redirect `/<slug>/*  →  /index.html` (SPA-style so client-side routing sees the slug).
-- [ ] **Step 3:** Write `.gitignore`: `node_modules/`, `.env*`, `.netlify/`, `*.log`, `.DS_Store`.
-- [ ] **Step 4:** Create a new Netlify project named `saathphere`, link it to the GitHub repo `Animesh16991/saathphere`, set production branch to `main`. (One-time dashboard click; no code.)
-- [ ] **Step 5: Verify** — push a trivial test change, confirm Netlify auto-deploys, and that `https://saathphere.netlify.app/` loads the (still-Mitali-Animesh) invite page.
-- [ ] **Step 6: Commit** — `git add src/ netlify.toml .gitignore && git commit -m "Copy wedding app into src/ + Netlify setup"`.
+- [x] **Step 1:** Copied full wedding deploy bundle (`data/invites/save-the-date/deploy/*`) into `saathphere/src/` — gives us the invite at root + planner at `/planner/` working day one. 10 MB, removed the embedded `.zip` artifact.
+- [x] **Step 2:** `netlify.toml` written at repo root: `publish = "src"`, `functions = "netlify/functions"`, `/:slug/` and `/:slug/planner/` redirects (dormant until Task 3), `[functions]` esbuild bundler, security headers (X-Frame-Options, Referrer-Policy, Permissions-Policy), `immutable` cache on `/assets/*`.
+- [x] **Step 3:** `.gitignore` written: `.env*`, `node_modules/`, `*.zip`, `.netlify/`, IDE + OS noise, `.superpowers/` for executor ledger scratchpad.
+- [x] **Step 4:** Netlify project `saathphere` created, linked to `Animesh16991/saathphere`, production branch `v1-implementation` (will flip to `main` once v1 ready — ledgered ruling). Project visibility flipped to Public to disable Netlify's default basic-auth gate.
+- [x] **Step 5: Verified** — `https://saathphere.netlify.app/` HTTP 200 + title "Mitali & Animesh — Wedding Invitation". `https://saathphere.netlify.app/planner/` HTTP 200 (passcode gate renders). Multi-tenant slug routes (`/:slug/`) stay dormant because config loader doesn't exist yet (ships Task 3).
+- [x] **Step 6: Commit** — `2f35dad` on branch `v1-implementation`, pushed to GitHub.
 
 ---
 

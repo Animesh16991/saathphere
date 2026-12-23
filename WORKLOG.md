@@ -6,6 +6,25 @@
 
 ---
 
+## 2026-12-22 · Day 1 · Task 1 shipped — Saathphere is live on Netlify 🟢
+
+**Done today:**
+- Task 1 complete: src/ seeded with wedding deploy bundle, netlify.toml + .gitignore written, Netlify project `saathphere` created and linked to GitHub, visibility flipped to Public
+- `saathphere.netlify.app/` → **HTTP 200**, serves the hardcoded Mitali+Animesh invite
+- `saathphere.netlify.app/planner/` → **HTTP 200**, passcode gate renders
+- Branch `v1-implementation` created + pushed; production branch on Netlify set to `v1-implementation` (will flip to main when v1 merges)
+
+**Commits pushed:**
+- `2f35dad` — Task 1: Copy wedding deploy bundle into src/ + Netlify config
+
+**Decisions/blockers:**
+- Ruling: Netlify production branch = `v1-implementation` (not `main`) during v1 build. Flips to main on v1 merge.
+- Ruling: Aesthetic bar raised — "modern + professional" standard for new UI (landing, wizard, login). Carryover UI (invite, planner) keeps current look.
+
+**Next session:** Task 2 (Create Supabase project + schema migration). Start command: `resume saathphere`. Requires: new Supabase project in us-west-1 named `saathphere-prod`, record URL + anon key into local `.env`.
+
+---
+
 ## 2026-12-22 · Day 0 · Planning complete 🟢
 
 **Done today:**
