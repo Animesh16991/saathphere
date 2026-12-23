@@ -1,0 +1,30 @@
+# Environment + secrets — never commit
+.env
+.env.*
+!.env.example
+
+# Node.js
+node_modules/
+npm-debug.log
+*.tgz
+
+# Netlify local
+.netlify/
+
+# Deploy artifacts (built on demand from src/, not versioned)
+*.zip
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Logs
+*.log
+
+# Superpowers executor scratchpad (git-ignored, ledger survives crashes)
+.superpowers/

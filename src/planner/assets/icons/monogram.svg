@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" role="img" aria-label="Mitali and Animesh monogram">
+  <defs>
+    <linearGradient id="letterInk" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6B1132"/>
+      <stop offset="100%" stop-color="#4A0A1F"/>
+    </linearGradient>
+    <linearGradient id="ampRoseGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%"   stop-color="#E5CC8F"/>
+      <stop offset="50%"  stop-color="#C9A96E"/>
+      <stop offset="100%" stop-color="#96754F"/>
+    </linearGradient>
+    <radialGradient id="crownFill" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%"   stop-color="#EAD9B4"/>
+      <stop offset="100%" stop-color="#C9A96E"/>
+    </radialGradient>
+    <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Cream base disc -->
+  <circle cx="160" cy="160" r="150" fill="#FBF6EC"/>
+
+  <!-- Double gold ring -->
+  <circle cx="160" cy="160" r="148" fill="none" stroke="#C9A96E" stroke-width="2"/>
+  <circle cx="160" cy="160" r="138" fill="none" stroke="#C9A96E" stroke-width="0.7" stroke-dasharray="1 4"/>
+
+  <!-- Paisley crown at top -->
+  <g transform="translate(160, 50)" fill="url(#crownFill)" stroke="#96754F" stroke-width="0.8">
+    <path d="M0 -18 C -5 -12, -10 -6, -5 0 C -2 3, 2 3, 5 0 C 10 -6, 5 -12, 0 -18 Z"/>
+    <circle cx="0" cy="-22" r="2.5" fill="#B8956E" stroke="none"/>
+  </g>
+  <!-- Small side paisleys -->
+  <g transform="translate(120, 62)" fill="url(#crownFill)" opacity="0.85">
+    <path d="M0 0 C -4 -8, -8 -4, -4 4 C -1 6, 2 4, 0 0 Z"/>
+  </g>
+  <g transform="translate(200, 62)" fill="url(#crownFill)" opacity="0.85">
+    <path d="M0 0 C 4 -8, 8 -4, 4 4 C 1 6, -2 4, 0 0 Z"/>
+  </g>
+
+  <!-- Cardinal marigold accents -->
+  <g>
+    <circle cx="20"  cy="160" r="5" fill="#C87F5A"/>
+    <circle cx="20"  cy="160" r="2" fill="#EAD9B4"/>
+    <circle cx="300" cy="160" r="5" fill="#C87F5A"/>
+    <circle cx="300" cy="160" r="2" fill="#EAD9B4"/>
+  </g>
+
+  <!-- Bottom marigold spray -->
+  <g transform="translate(160, 268)">
+    <circle cx="0"   cy="0"  r="5" fill="#C87F5A"/>
+    <circle cx="-10" cy="-3" r="4" fill="#D4A574"/>
+    <circle cx="10"  cy="-3" r="4" fill="#D4A574"/>
+    <circle cx="-18" cy="1"  r="3" fill="#B8956E"/>
+    <circle cx="18"  cy="1"  r="3" fill="#B8956E"/>
+    <circle cx="0"   cy="-5" r="2" fill="#EAD9B4"/>
+  </g>
+
+  <!-- Delicate emerald sprigs -->
+  <g stroke="#2D5F3F" stroke-width="1.2" fill="none" opacity="0.7" stroke-linecap="round">
+    <path d="M132 268 Q140 262 148 266"/>
+    <path d="M172 266 Q180 262 188 268"/>
+  </g>
+
+  <!-- Monogram: A · & · M -->
+  <g font-family="'Playfair Display', 'Cinzel Decorative', Georgia, serif" font-weight="900" filter="url(#softGlow)">
+    <text x="95"  y="200" font-size="118" fill="url(#letterInk)" text-anchor="middle">A</text>
+    <text x="225" y="200" font-size="118" fill="url(#letterInk)" text-anchor="middle">M</text>
+  </g>
+  <text x="160" y="192"
+        font-family="'Great Vibes', 'Allura', 'Brush Script MT', cursive"
+        font-size="86"
+        fill="url(#ampRoseGold)"
+        text-anchor="middle">&amp;</text>
+
+  <!-- Bottom curved text -->
+  <path id="bottomCurve" d="M50 210 Q160 268 270 210" fill="none"/>
+  <text font-family="'Marcellus', 'Cinzel', serif" font-size="11" fill="#96754F" letter-spacing="4">
+    <textPath href="#bottomCurve" startOffset="18%">SAAT&#160;PHERE&#160;·&#160;#SAATPHEREAM</textPath>
+  </text>
+</svg>

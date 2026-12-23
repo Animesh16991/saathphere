@@ -1,0 +1,43 @@
+# Netlify config — Saathphere
+# Published folder is src/. Netlify Functions live under netlify/functions/.
+# /<slug>/* redirect activates once Task 3 ships the multi-tenant config loader;
+# for now, src/index.html is the hardcoded Mitali-Animesh invite we carried over.
+
+[build]
+  publish  = "src"
+  functions = "netlify/functions"
+
+# Per-wedding routing (Task 3 onwards) — any slug after the root serves the
+# invite template and lets client-side JS pick up the slug from the URL.
+# Static files (assets, css, js, planner/) are matched first by Netlify's
+# natural static precedence, so this does NOT swallow those.
+[[redirects]]
+  from   = "/:slug/"
+  to     = "/index.html"
+  status = 200
+  force  = false
+
+# Owner planner at /<slug>/planner/ — same pattern, hits the planner shell.
+[[redirects]]
+  from   = "/:slug/planner/"
+  to     = "/planner/index.html"
+  status = 200
+  force  = false
+
+# Node runtime for functions (Task 7 onwards)
+[functions]
+  node_bundler = "esbuild"
+
+# Security + cache headers
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options       = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy       = "strict-origin-when-cross-origin"
+    Permissions-Policy    = "camera=(self), microphone=(), geolocation=()"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

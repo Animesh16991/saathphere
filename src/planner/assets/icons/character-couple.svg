@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Mitali and Animesh cartoon couple">
+  <defs>
+    <!-- Skin tone -->
+    <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F1C79A"/>
+      <stop offset="100%" stop-color="#D9A578"/>
+    </linearGradient>
+    <!-- Sherwani gold -->
+    <linearGradient id="sherwani" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#EAD9B4"/>
+      <stop offset="100%" stop-color="#B8956E"/>
+    </linearGradient>
+    <!-- Lehenga red -->
+    <linearGradient id="lehenga" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#C82551"/>
+      <stop offset="100%" stop-color="#8B1638"/>
+    </linearGradient>
+    <!-- Hair -->
+    <linearGradient id="hair" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2E1810"/>
+      <stop offset="100%" stop-color="#1A0F08"/>
+    </linearGradient>
+    <!-- Heart -->
+    <radialGradient id="heart-fill" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#FF6B8A"/>
+      <stop offset="100%" stop-color="#C82551"/>
+    </radialGradient>
+
+    <style><![CDATA[
+      @keyframes blink {
+        0%, 45%, 55%, 100% { transform: scaleY(1); }
+        50% { transform: scaleY(0.1); }
+      }
+      @keyframes sway {
+        0%, 100% { transform: rotate(-2deg); }
+        50% { transform: rotate(2deg); }
+      }
+      @keyframes floatUp {
+        0% { transform: translateY(0) scale(0.6); opacity: 0; }
+        20% { opacity: 1; }
+        100% { transform: translateY(-40px) scale(1.4); opacity: 0; }
+      }
+      @keyframes bloomHeart {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.15); }
+      }
+
+      .eyes { animation: blink 4.5s infinite; transform-origin: center 145px; transform-box: fill-box; }
+      .body-mitali { animation: sway 5s ease-in-out infinite; transform-origin: center bottom; transform-box: fill-box; }
+      .body-animesh { animation: sway 5s ease-in-out infinite reverse; transform-origin: center bottom; transform-box: fill-box; }
+      .heart-bubble { animation: bloomHeart 2.5s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
+      .float-1 { animation: floatUp 4s ease-out infinite; animation-delay: 0s; }
+      .float-2 { animation: floatUp 4s ease-out infinite; animation-delay: 1.5s; }
+      .float-3 { animation: floatUp 4s ease-out infinite; animation-delay: 2.8s; }
+    ]]></style>
+  </defs>
+
+  <!-- ============ MITALI (left) ============ -->
+  <g class="body-mitali">
+    <!-- Lehenga skirt -->
+    <path d="M 100 340 Q 90 370 70 395 L 170 395 Q 155 370 155 340 Z" fill="url(#lehenga)"/>
+    <!-- Lehenga waist decoration -->
+    <path d="M 100 340 L 155 340 L 155 355 L 100 355 Z" fill="url(#sherwani)" opacity="0.9"/>
+    <path d="M 100 350 Q 127 355 155 350" stroke="#EAD9B4" stroke-width="1.5" fill="none"/>
+
+    <!-- Choli top -->
+    <path d="M 100 275 Q 105 260 130 258 Q 155 260 160 275 L 160 340 L 100 340 Z" fill="url(#lehenga)"/>
+    <!-- Dupatta accent -->
+    <path d="M 100 275 Q 90 270 85 285 Q 90 300 100 305 Z" fill="#EAD9B4" opacity="0.8"/>
+    <path d="M 160 275 Q 170 270 175 285 Q 170 300 160 305 Z" fill="#EAD9B4" opacity="0.8"/>
+
+    <!-- Neck -->
+    <rect x="122" y="250" width="16" height="20" fill="url(#skin)"/>
+    <!-- Mangalsutra hint -->
+    <path d="M 122 268 Q 130 275 138 268" stroke="#2E1810" stroke-width="0.8" fill="none"/>
+    <circle cx="130" cy="275" r="1.5" fill="#C9A96E"/>
+
+    <!-- Face -->
+    <ellipse cx="130" cy="205" rx="42" ry="45" fill="url(#skin)"/>
+
+    <!-- Hair (long, wavy, curly) -->
+    <path d="M 88 195 Q 78 155 130 145 Q 182 155 172 195 Q 175 230 168 265 Q 175 245 175 220 L 172 195 Q 160 215 130 215 Q 100 215 88 195 Q 87 220 90 245 Q 92 260 88 275 Q 82 265 80 240 Q 85 210 88 195 Z" fill="url(#hair)"/>
+    <!-- Curl details -->
+    <path d="M 85 260 Q 80 275 75 285 Q 82 278 88 268" fill="url(#hair)" opacity="0.9"/>
+    <path d="M 175 260 Q 180 275 185 285 Q 178 278 172 268" fill="url(#hair)" opacity="0.9"/>
+
+    <!-- Ears + earrings -->
+    <ellipse cx="88" cy="210" rx="4" ry="6" fill="url(#skin)"/>
+    <ellipse cx="172" cy="210" rx="4" ry="6" fill="url(#skin)"/>
+    <circle cx="86" cy="220" r="4" fill="#C9A96E"/>
+    <circle cx="174" cy="220" r="4" fill="#C9A96E"/>
+    <circle cx="86" cy="225" r="2" fill="#EAD9B4"/>
+    <circle cx="174" cy="225" r="2" fill="#EAD9B4"/>
+
+    <!-- Bindi -->
+    <circle cx="130" cy="175" r="3.5" fill="#C82551"/>
+    <circle cx="130" cy="175" r="1" fill="#EAD9B4"/>
+
+    <!-- Eyes (with lash) -->
+    <g class="eyes">
+      <ellipse cx="115" cy="200" rx="4.5" ry="5" fill="#2E1810"/>
+      <ellipse cx="145" cy="200" rx="4.5" ry="5" fill="#2E1810"/>
+      <circle cx="116" cy="199" r="1.5" fill="#FFFFF7"/>
+      <circle cx="146" cy="199" r="1.5" fill="#FFFFF7"/>
+    </g>
+    <!-- Lashes above eyes -->
+    <path d="M 109 194 L 108 191 M 115 193 L 115 189 M 121 194 L 122 191" stroke="#2E1810" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M 139 194 L 138 191 M 145 193 L 145 189 M 151 194 L 152 191" stroke="#2E1810" stroke-width="1.2" stroke-linecap="round"/>
+
+    <!-- Nose (subtle) -->
+    <path d="M 130 213 Q 127 220 130 223 Q 133 220 130 213" stroke="#B8956E" stroke-width="1" fill="none"/>
+
+    <!-- Nose ring -->
+    <circle cx="126" cy="222" r="1.5" fill="none" stroke="#C9A96E" stroke-width="0.8"/>
+
+    <!-- Smile -->
+    <path d="M 116 233 Q 130 244 144 233" stroke="#8B1638" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <path d="M 118 235 Q 130 242 142 235" fill="#F5D5D0"/>
+  </g>
+
+  <!-- ============ ANIMESH (right) ============ -->
+  <g class="body-animesh">
+    <!-- Sherwani (long tunic) -->
+    <path d="M 240 275 Q 245 260 270 258 Q 295 260 300 275 L 305 395 L 235 395 Z" fill="url(#sherwani)"/>
+    <!-- Sherwani buttons -->
+    <circle cx="270" cy="285" r="1.8" fill="#8B1638"/>
+    <circle cx="270" cy="305" r="1.8" fill="#8B1638"/>
+    <circle cx="270" cy="325" r="1.8" fill="#8B1638"/>
+    <circle cx="270" cy="345" r="1.8" fill="#8B1638"/>
+    <!-- Sherwani collar -->
+    <path d="M 240 275 Q 270 290 300 275" stroke="#8B1638" stroke-width="1.5" fill="none"/>
+    <!-- Dupatta over shoulder -->
+    <path d="M 240 275 Q 230 285 225 310 Q 232 305 240 300 Z" fill="#8B1638" opacity="0.8"/>
+
+    <!-- Neck -->
+    <rect x="262" y="250" width="16" height="20" fill="url(#skin)"/>
+
+    <!-- Face -->
+    <ellipse cx="270" cy="205" rx="42" ry="45" fill="url(#skin)"/>
+
+    <!-- Hair (short, dark) -->
+    <path d="M 228 190 Q 224 155 270 148 Q 316 155 312 190 Q 305 175 270 172 Q 235 175 228 190 Z" fill="url(#hair)"/>
+
+    <!-- Ears -->
+    <ellipse cx="228" cy="210" rx="4" ry="6" fill="url(#skin)"/>
+    <ellipse cx="312" cy="210" rx="4" ry="6" fill="url(#skin)"/>
+
+    <!-- Glasses (round, dark frame) -->
+    <circle cx="252" cy="200" r="13" fill="none" stroke="#2E1810" stroke-width="2.2"/>
+    <circle cx="288" cy="200" r="13" fill="none" stroke="#2E1810" stroke-width="2.2"/>
+    <line x1="265" y1="200" x2="275" y2="200" stroke="#2E1810" stroke-width="2"/>
+    <!-- Glass shine -->
+    <path d="M 246 194 Q 250 191 254 195" stroke="#FFFFF7" stroke-width="1" fill="none" opacity="0.6"/>
+    <path d="M 282 194 Q 286 191 290 195" stroke="#FFFFF7" stroke-width="1" fill="none" opacity="0.6"/>
+
+    <!-- Eyes (behind glasses) -->
+    <g class="eyes">
+      <circle cx="252" cy="200" r="3" fill="#2E1810"/>
+      <circle cx="288" cy="200" r="3" fill="#2E1810"/>
+      <circle cx="253" cy="199" r="1" fill="#FFFFF7"/>
+      <circle cx="289" cy="199" r="1" fill="#FFFFF7"/>
+    </g>
+
+    <!-- Nose -->
+    <path d="M 270 215 Q 266 224 270 227 Q 274 224 270 215" stroke="#B8956E" stroke-width="1" fill="none"/>
+
+    <!-- Beard / stubble (light) -->
+    <path d="M 235 220 Q 255 240 270 240 Q 285 240 305 220 Q 300 250 270 252 Q 240 250 235 220 Z" fill="#2E1810" opacity="0.35"/>
+
+    <!-- Smile with teeth -->
+    <path d="M 255 235 Q 270 250 285 235" stroke="#2E1810" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <path d="M 258 237 Q 270 247 282 237" fill="#FFFFF7"/>
+    <!-- Teeth line -->
+    <line x1="264" y1="241" x2="276" y2="241" stroke="#E5B888" stroke-width="0.5"/>
+  </g>
+
+  <!-- ============ HANDS + HEART BETWEEN ============ -->
+
+  <!-- Hand connection -->
+  <path d="M 175 340 Q 200 335 225 340" stroke="url(#skin)" stroke-width="10" fill="none" stroke-linecap="round"/>
+
+  <!-- Heart bubble between them -->
+  <g class="heart-bubble" transform="translate(200 180)">
+    <path d="M 0 -8 C -10 -22, -28 -18, -28 -2 C -28 14, 0 32, 0 32 C 0 32, 28 14, 28 -2 C 28 -18, 10 -22, 0 -8 Z"
+          fill="url(#heart-fill)"
+          stroke="#8B1638" stroke-width="1.5"/>
+    <!-- Highlight -->
+    <ellipse cx="-10" cy="0" rx="6" ry="10" fill="#FFFFF7" opacity="0.4"/>
+  </g>
+
+  <!-- Floating hearts (animated up) -->
+  <g class="float-1" transform="translate(200 160)">
+    <path d="M 0 -3 C -4 -8, -10 -6, -10 0 C -10 6, 0 12, 0 12 C 0 12, 10 6, 10 0 C 10 -6, 4 -8, 0 -3 Z" fill="#FF6B8A" opacity="0.7"/>
+  </g>
+  <g class="float-2" transform="translate(180 160)">
+    <path d="M 0 -3 C -4 -8, -10 -6, -10 0 C -10 6, 0 12, 0 12 C 0 12, 10 6, 10 0 C 10 -6, 4 -8, 0 -3 Z" fill="#C82551" opacity="0.6"/>
+  </g>
+  <g class="float-3" transform="translate(220 160)">
+    <path d="M 0 -3 C -4 -8, -10 -6, -10 0 C -10 6, 0 12, 0 12 C 0 12, 10 6, 10 0 C 10 -6, 4 -8, 0 -3 Z" fill="#EAD9B4" opacity="0.7"/>
+  </g>
+
+  <!-- Sparkles around the pair -->
+  <g fill="#C9A96E" opacity="0.7">
+    <circle cx="60" cy="200" r="2"/>
+    <circle cx="55" cy="250" r="1.5"/>
+    <circle cx="340" cy="210" r="2"/>
+    <circle cx="345" cy="255" r="1.5"/>
+    <circle cx="130" cy="130" r="1.8"/>
+    <circle cx="270" cy="130" r="1.8"/>
+  </g>
+
+  <!-- Ground shadow -->
+  <ellipse cx="200" cy="395" rx="140" ry="8" fill="#2E1810" opacity="0.12"/>
+
+</svg>

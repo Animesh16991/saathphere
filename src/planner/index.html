@@ -1,0 +1,1620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SaatPhereAM — Dynamic Hindu Wedding Planner Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Marcellus&family=Cinzel+Decorative:wght@700;900&family=Kalam:wght@400;700&family=Inter:wght@400;500;600;700&family=Yatra+One&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/theme.css" />
+</head>
+<body>
+
+  <!-- Falling marigold & rose petals ambience -->
+  <div class="petals" id="petals" aria-hidden="true"></div>
+
+  <!-- ============ PASSCODE GATE (MODERN SAAS + ROYAL INDIAN CARD) ============ -->
+  <div id="roleGate" class="gate">
+    <div class="gate-card">
+      <div style="font-size: 36px; margin-bottom: 6px;">🪷</div>
+      <div class="gate-eyebrow">SAATHPHERE WORKSPACE · 2027</div>
+      <h1 class="gate-names" id="gateBrandTitle">Mitali <span class="amp">&amp;</span> Animesh</h1>
+      <p class="gate-date" id="gateBrandSubtitle">Jan 22–24 · Vijan Mahal, Jabalpur &nbsp;|&nbsp; Jan 25 · Faridabad Reception</p>
+
+      <form id="passcodeForm" onsubmit="return false;" class="gate-form">
+        <div>
+          <label for="passcodeInput" class="field-label" style="text-align: left;">Enter Your Workspace Passcode</label>
+          <input id="passcodeInput" type="password" autocomplete="off" spellcheck="false" placeholder="Enter your passcode" class="gate-input" />
+        </div>
+        <div id="gateError" class="gate-err" style="display: none;"></div>
+        <button type="submit" id="passcodeBtn" class="gate-btn">Unlock Saathphere Workspace →</button>
+      </form>
+
+      <div class="gate-quick-roles">
+        <div style="font-size: 11.5px; color: var(--muted); font-style: italic;">
+          Don't have a passcode? Tap below to RSVP first — you'll get your personal guest link after.
+        </div>
+        <a href="../" style="display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin-top: 6px; padding: 9px 14px; border-radius: 10px; background: var(--sage-lt); border: 1px solid rgba(232,141,20,0.4); color: #9A5B06; font-size: 12px; font-weight: 700;">
+          💌 Open Guided Video Invite &amp; RSVP Wizard →
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ WEDDING PROFILE SETUP MODAL (Edit Couple / Dates / Currency / Countdown Anytime) ============ -->
+  <div id="setupModal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--line);">
+        <div>
+          <h3 style="font-family: var(--font-display); font-size: 24px; color: var(--forest);">⚙️ Wedding Profile &amp; Global Settings</h3>
+          <p style="font-family: var(--font-serif); font-style: italic; color: var(--muted); font-size: 14px;">Nothing in this app is hardcoded — customize names, dates, hometowns, and currency anytime.</p>
+        </div>
+        <button onclick="closeSetupModal()" style="font-size: 22px; color: var(--muted); padding: 4px 8px;">✕</button>
+      </div>
+      <form id="setupProfileForm" onsubmit="saveWeddingProfile(event)" style="display: flex; flex-direction: column; gap: 12px;">
+        <div class="form-grid">
+          <div>
+            <label class="field-label">Bride's Name *</label>
+            <input type="text" id="cfgBride" required class="field-input" placeholder="Mitali" />
+          </div>
+          <div>
+            <label class="field-label">Bride's Hometown</label>
+            <input type="text" id="cfgBrideCity" class="field-input" placeholder="Jabalpur, MP" />
+          </div>
+          <div>
+            <label class="field-label">Groom's Name *</label>
+            <input type="text" id="cfgGroom" required class="field-input" placeholder="Animesh" />
+          </div>
+          <div>
+            <label class="field-label">Groom's Hometown</label>
+            <input type="text" id="cfgGroomCity" class="field-input" placeholder="Faridabad, Haryana" />
+          </div>
+        </div>
+        <div class="form-grid">
+          <div>
+            <label class="field-label">Dates Banner Text *</label>
+            <input type="text" id="cfgDateBanner" required class="field-input" placeholder="22 – 25 January 2027" />
+          </div>
+          <div>
+            <label class="field-label">Locations Banner Text *</label>
+            <input type="text" id="cfgLocBanner" required class="field-input" placeholder="Vijan Mahal, Jabalpur · Faridabad" />
+          </div>
+          <div>
+            <label class="field-label">Countdown Target Date/Time *</label>
+            <input type="datetime-local" id="cfgCountdownIso" required class="field-input" />
+          </div>
+        </div>
+        <div class="form-grid">
+          <div>
+            <label class="field-label">Wedding Hashtag</label>
+            <input type="text" id="cfgHashtag" class="field-input" placeholder="#SaatPhereAM" />
+          </div>
+          <div>
+            <label class="field-label">Currency Symbol</label>
+            <select id="cfgCurrency" class="field-input">
+              <option value="₹">₹ (INR - Indian Rupee)</option>
+              <option value="$">$ (USD - US Dollar)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">Greet Owner As</label>
+            <input type="text" id="cfgOwnerGreet" class="field-input" placeholder="Animesh & Mitali" />
+          </div>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding-top: 14px; border-top: 1px solid var(--line); flex-wrap: wrap; gap: 10px;">
+          <button type="button" onclick="resetAllToDefaults()" style="color: #a93226; font-family: var(--font-marc); font-size: 11px; letter-spacing: 1px; text-transform: uppercase; text-decoration: underline;">↺ Reset Entire App to India Defaults</button>
+          <div style="display: flex; gap: 10px;">
+            <button type="button" class="btn-ghost" onclick="closeSetupModal()">Cancel</button>
+            <button type="submit" class="btn-primary-action">💾 Save Wedding Settings</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============ MAIN SAAS WORKSPACE (LEFT SIDEBAR + MAIN CONTENT + MOBILE BOTTOM NAV) ============ -->
+  <div id="app" class="app-workspace hidden">
+
+    <!-- Mobile Backdrop -->
+    <div class="sidebar-backdrop" onclick="document.body.classList.remove('nav-open')"></div>
+
+    <!-- LEFT FIXED SIDEBAR -->
+    <aside class="app-sidebar">
+      <div>
+        <div class="sidebar-brand">
+          <div class="sidebar-brand-top">
+            <img src="assets/photos/together/cover-boardwalk-cropped.jpeg" alt="Mitali &amp; Animesh Avatar" class="sidebar-avatar" />
+            <div style="min-width: 0; flex: 1;">
+              <div class="sidebar-couple-name" id="sidebarCoupleNames">Mitali <span class="amp">&amp;</span> Animesh</div>
+              <div class="sidebar-couple-sub" id="sidebarDateText">22 – 25 January 2027</div>
+              <div style="font-size: 10.5px; color: rgba(255,255,255,0.62); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" id="sidebarLocText">Vijan Mahal, Jabalpur · Faridabad</div>
+            </div>
+            <button data-roles="owner" onclick="openSetupModal()" title="Edit Wedding Profile" style="background: rgba(255,255,255,0.1); color: var(--gold-lt); border: 1px solid rgba(229,195,120,0.35); border-radius: 8px; width: 28px; height: 28px; font-size: 13px; flex-shrink: 0;">⚙️</button>
+          </div>
+
+          <!-- Instant 1-Click Owner <-> Guest View Switcher -->
+          <div class="sidebar-view-switcher" id="instantViewSwitcher">
+            <button type="button" class="view-mode-btn active" id="btnViewModeOwner" onclick="instantSwitchRoleView('owner')">👑 Owner View</button>
+            <button type="button" class="view-mode-btn" id="btnViewModeGuest" onclick="instantSwitchRoleView('viewer')">🌸 Guest View</button>
+          </div>
+          <div id="brandHashtag" style="display: none;">#SaatPhereAM</div>
+        </div>
+
+        <!-- Categorized Sidebar Navigation -->
+        <nav class="sidebar-nav-scroll" id="tabs">
+          <div class="sidebar-group-label">Overview &amp; Celebrations</div>
+          <button class="tab active" data-tab="home" data-roles="owner,viewer"><span class="tab-ico">🏠</span><span>Overview &amp; Story</span></button>
+          <button class="tab" data-tab="dashboard" data-roles="owner"><span class="tab-ico">📊</span><span>Readiness Dashboard</span></button>
+          <button class="tab" data-tab="events" data-roles="owner,viewer"><span class="tab-ico">🎊</span><span>6 Functions Schedule</span></button>
+          <button class="tab" data-tab="venue" data-roles="owner,viewer"><span class="tab-ico">🏛️</span><span>Venues &amp; Maps</span></button>
+          <button class="tab" data-tab="attending" data-roles="viewer"><span class="tab-ico">✈️</span><span>Who's Attending</span></button>
+          <button class="tab" data-tab="guide" data-roles="owner,viewer"><span class="tab-ico">📖</span><span>Guest Guide &amp; FAQ</span></button>
+
+          <div class="sidebar-group-label" data-roles="owner">Guests, Travel &amp; Stay</div>
+          <button class="tab" data-tab="guests" data-roles="owner"><span class="tab-ico">👥</span><span>Guests, Train &amp; Cabs</span></button>
+          <button class="tab" data-tab="accommodation" data-roles="owner"><span class="tab-ico">🏨</span><span>Vijan Mahal Rooms</span></button>
+
+          <div class="sidebar-group-label" data-roles="owner">Planning &amp; Budget</div>
+          <button class="tab" data-tab="budget" data-roles="owner"><span class="tab-ico">💰</span><span>Budget &amp; 3-Way Gifts</span></button>
+          <button class="tab" data-tab="vendors" data-roles="owner"><span class="tab-ico">🤝</span><span>Vendor Tracker</span></button>
+          <button class="tab" data-tab="tasks" data-roles="owner"><span class="tab-ico">✅</span><span>Tasks &amp; Checklist</span></button>
+          <button class="tab" data-tab="invites" data-roles="owner"><span class="tab-ico">💌</span><span>Invite &amp; RSVP Hub</span></button>
+          <button class="tab" data-tab="comms" data-roles="owner"><span class="tab-ico">📣</span><span>Comms &amp; QR Codes</span></button>
+          <button class="tab" data-tab="ideas" data-roles="owner"><span class="tab-ico">💡</span><span>Ideas &amp; Shopping</span></button>
+
+          <div class="sidebar-group-label">Guest Engagement</div>
+          <button class="tab" data-tab="wishes" data-roles="owner,viewer"><span class="tab-ico">🌸</span><span>Wishes &amp; Live RSVPs</span></button>
+          <button class="tab" data-tab="photos" data-roles="owner,viewer"><span class="tab-ico">📸</span><span>Shared Photo Album</span></button>
+          <button class="tab" data-tab="livestream" data-roles="owner,viewer"><span class="tab-ico">📡</span><span>Live Stream</span></button>
+        </nav>
+      </div>
+
+      <!-- Sidebar Footer: Live Countdown + Direct Launch to Guided Video Invite -->
+      <div class="sidebar-footer">
+        <div class="sidebar-cd-grid" id="countdown">
+          <div class="sb-cd-cell"><div class="num" id="cdD">–</div><div class="lbl">Days</div></div>
+          <div class="sb-cd-cell"><div class="num" id="cdH">–</div><div class="lbl">Hrs</div></div>
+          <div class="sb-cd-cell"><div class="num" id="cdM">–</div><div class="lbl">Min</div></div>
+          <div class="sb-cd-cell"><div class="num" id="cdS">–</div><div class="lbl">Sec</div></div>
+        </div>
+        <a href="../" target="_blank" class="sidebar-invite-launch">
+          💌 Open Guided Invite &amp; RSVP ↗
+        </a>
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 10px; font-size: 11px; color: rgba(255,255,255,0.6);">
+          <span>Role: <strong id="whoName" style="color: #fff;">—</strong></span>
+          <button id="switchRole" style="color: var(--gold-lt); text-decoration: underline; font-size: 11px;">Switch Role</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- RIGHT MAIN WORKSPACE COLUMN -->
+    <div class="app-main-col">
+
+      <!-- STICKY TOP COMMAND BAR -->
+      <header class="top-command-bar">
+        <div class="cmd-left">
+          <button type="button" class="mobile-menu-btn" onclick="document.body.classList.toggle('nav-open')" title="Toggle Navigation">☰</button>
+          <div class="cmd-breadcrumb">
+            <span>🪷 Saathphere</span>
+            <span>/</span>
+            <strong id="activeSectionBreadcrumb">Overview &amp; Story</strong>
+          </div>
+        </div>
+
+        <div class="cmd-actions">
+          <span id="cloudSyncBadge" data-roles="owner" style="font-size: 11px; color: var(--muted); font-weight: 600; margin-right: 4px;">☁️ Local + Cloud</span>
+          <a href="../" target="_blank" class="cmd-btn accent">💌 Invite &amp; RSVP Wizard ↗</a>
+          <button class="cmd-btn" data-roles="owner" onclick="pushPlannerStateToCloud(true)" title="Sync edits to Supabase Cloud">☁️ Push Cloud</button>
+          <button class="cmd-btn" data-roles="owner" onclick="pullPlannerStateFromCloud(true)" title="Pull latest edits from Supabase Cloud">🔄 Pull Cloud</button>
+          <button class="cmd-btn" data-roles="owner" onclick="openSetupModal()" title="Customize Wedding Profile">⚙️ Setup</button>
+          <button class="cmd-btn" data-roles="owner" id="exportBtn" title="Download full JSON backup">⬇ Backup</button>
+          <label class="cmd-btn" data-roles="owner" style="cursor: pointer; margin: 0;" title="Restore from JSON backup">
+            ⬆ Restore <input type="file" accept=".json" onchange="importBackupJson(event)" style="display: none;" />
+          </label>
+          <div class="role-pill">
+            <span class="role-dot"></span>
+            <span id="whoTopbar">OWNER</span>
+          </div>
+          <button class="cmd-btn" id="signOutBtn" title="Sign out / Switch Passcode">🚪</button>
+        </div>
+      </header>
+
+      <!-- COMPACT HERO BANNER -->
+      <div class="workspace-hero-banner">
+        <div class="wh-left">
+          <div class="wh-eyebrow">The Wedding of</div>
+          <div class="wh-names">Mitali <span class="amp">&amp;</span> Animesh</div>
+          <div class="wh-sub">🏰 Jan 22–24, 2027 · Vijan Mahal, Jabalpur &nbsp;|&nbsp; 🥂 Mon Jan 25, 2027 · 7–11 PM · Faridabad Reception</div>
+        </div>
+        <div class="wh-right">
+          <button type="button" data-roles="owner" class="cmd-btn" style="background: rgba(255,255,255,0.14); color: #fff; border-color: rgba(255,255,255,0.3);" onclick="switchTab('guests')">👥 Guests &amp; Train List →</button>
+          <button type="button" data-roles="owner" class="cmd-btn" style="background: linear-gradient(135deg, #F4B41A, #E88D14); color: #1A080D; border: none; font-weight: 800;" onclick="switchTab('budget')">💰 Budget &amp; 3-Way Gifts →</button>
+        </div>
+      </div>
+
+      <!-- MAIN PANEL CONTAINER -->
+      <main class="container">
+
+      <!-- ============ TAB PANELS ============ -->
+
+      <!-- 1. HOME & OWNER COMMAND CENTER -->
+      <section class="panel active" id="tab-home" data-roles="owner,viewer">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title"><span class="namaste">Namaste,</span> <span id="greetName">Animesh &amp; Mitali</span> 🙏</h2>
+            <p class="panel-sub" id="homeSubText">Your dynamic wedding command center — every detail, venue, event, guest, and budget item is editable right inside the app.</p>
+          </div>
+          <button data-roles="owner" class="btn-primary-action" onclick="openSetupModal()">⚙️ Edit Wedding Profile</button>
+        </div>
+
+        <!-- Live Owner Stats Strip -->
+        <div class="stats" data-roles="owner">
+          <div class="stat" style="background: linear-gradient(135deg, var(--forest-dk), var(--forest)); color: var(--champagne);">
+            <div class="stat-num" id="home-total-guests" style="color: var(--marigold-lt);">0</div>
+            <div class="stat-label" style="color: var(--champagne);">Total Master Heads</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num" id="home-train-heads">0</div>
+            <div class="stat-label">🚆 Train (Thu Jan 21)</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num" id="home-flight-heads">0</div>
+            <div class="stat-label">✈️ Plane Travelers</div>
+          </div>
+          <div class="stat" style="border-color: #f39c12; background: #fffdf5;">
+            <div class="stat-num" id="home-followup-count" style="color: #b7791f;">0</div>
+            <div class="stat-label">⏳ Ticket Follow-Up</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num" id="home-cab-count">0</div>
+            <div class="stat-label">🚕 Need Airport Cab</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num" id="home-days">–</div>
+            <div class="stat-label">🗓️ Days to Go</div>
+          </div>
+        </div>
+
+        <!-- Guest Portal Welcome Banner (Shown automatically when guests arrive from RSVP Confirmation) -->
+        <div data-roles="viewer" style="background: linear-gradient(135deg, #fffdf9, #fbf0d9); border-radius: 22px; padding: 26px 22px; margin-bottom: 24px; border: 2px solid var(--gold); box-shadow: var(--shadow-md); text-align: center;">
+          <div style="font-size: 44px; margin-bottom: 6px;">🙏</div>
+          <h3 style="font-family: var(--font-display); font-size: 26px; color: var(--forest); margin-bottom: 6px;">Welcome to Our Wedding Guest Portal!</h3>
+          <p style="font-family: var(--font-serif); font-style: italic; color: var(--ink-soft); font-size: 16px; margin-bottom: 18px; max-width: 560px; margin-left: auto; margin-right: auto;">
+            We are so excited to celebrate with you at <strong>Vijan Mahal, Jabalpur (Jan 22–24, 2027)</strong> and our <strong>Reception in Faridabad (Jan 25, 2027)</strong>. Explore everything you need below:
+          </p>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 10px; max-width: 680px; margin: 0 auto;">
+            <button onclick="switchTab('events')" class="btn-primary-action" style="padding: 12px;">🎊 Event Schedule</button>
+            <button onclick="switchTab('venue')" class="btn-primary-action" style="padding: 12px;">🏛️ Venues &amp; Maps</button>
+            <button onclick="switchTab('wishes')" class="btn-ghost" style="padding: 12px; background: #fff;">🌸 Leave a Wish</button>
+            <button onclick="switchTab('photos')" class="btn-ghost" style="padding: 12px; background: #fff;">📸 Share Photos</button>
+            <button onclick="switchTab('livestream')" class="btn-ghost" style="padding: 12px; background: #fff;">📡 Live Stream</button>
+          </div>
+        </div>
+
+        <!-- Guest-only: YOUR ROOM at Vijan Mahal (populated via Push-Cloud roster) -->
+        <div data-roles="viewer" id="guestMyRoomCard" style="display: none;"></div>
+
+        <!-- Quick Jump Action Tiles for Owner (4 tiles — rendered 2x2 for symmetry). Styles live in .quick-jump-grid CSS so applyRole() doesn't clobber display:grid when toggling visibility. -->
+        <div data-roles="owner" class="quick-jump-grid">
+          <button onclick="switchTab('guests')" style="text-align: left; padding: 16px; border-radius: 14px; background: linear-gradient(135deg, #FFFDF9, #FBF0D9); border: 1px solid var(--gold); box-shadow: var(--shadow-sm);">
+            <div style="font-size: 22px; margin-bottom: 4px;">🚆 ✈️ 👥</div>
+            <div style="font-family: var(--font-display); font-weight: 700; font-size: 16px; color: var(--forest);">Add Guests &amp; Train List</div>
+            <div style="font-family: var(--font-serif); font-size: 13px; color: var(--muted);">Enter train coach/berth, flight PNR, or bulk paste guests →</div>
+          </button>
+          <button onclick="switchTab('budget')" style="text-align: left; padding: 16px; border-radius: 14px; background: linear-gradient(135deg, #FFFDF9, #FBF0D9); border: 1px solid var(--gold); box-shadow: var(--shadow-sm);">
+            <div style="font-size: 22px; margin-bottom: 4px;">🤵 🍬 ✉️ 🎁</div>
+            <div style="font-family: var(--font-display); font-weight: 700; font-size: 16px; color: var(--forest);">Manage Budget &amp; Gifts</div>
+            <div style="font-family: var(--font-serif); font-size: 13px; color: var(--muted);">Shopping, train/plane tickets, Reception &amp; 3-way return gifts →</div>
+          </button>
+          <button onclick="switchTab('events')" style="text-align: left; padding: 16px; border-radius: 14px; background: linear-gradient(135deg, #FFFDF9, #FBF0D9); border: 1px solid var(--gold); box-shadow: var(--shadow-sm);">
+            <div style="font-size: 22px; margin-bottom: 4px;">🎊 🌿 💃 🔥</div>
+            <div style="font-family: var(--font-display); font-weight: 700; font-size: 16px; color: var(--forest);">Customize Events</div>
+            <div style="font-family: var(--font-serif); font-size: 13px; color: var(--muted);">Edit timings, dress codes, rituals, or add a new function →</div>
+          </button>
+          <button onclick="switchTab('venue')" style="text-align: left; padding: 16px; border-radius: 14px; background: linear-gradient(135deg, #FFFDF9, #FBF0D9); border: 1px solid var(--gold); box-shadow: var(--shadow-sm);">
+            <div style="font-size: 22px; margin-bottom: 4px;">🏰 🥂 📍</div>
+            <div style="font-family: var(--font-display); font-weight: 700; font-size: 16px; color: var(--forest);">Edit Venues &amp; Photos</div>
+            <div style="font-family: var(--font-serif); font-size: 13px; color: var(--muted);">Update Vijan Mahal, Om Sweets Faridabad, or add venues →</div>
+          </button>
+        </div>
+
+        <!-- Dynamic Celebration Itinerary Snapshot (rendered from data.eventsList) -->
+        <div class="section-heading">
+          <span>The Shaadi Itinerary</span>
+          <button data-roles="owner" class="btn-ghost" onclick="switchTab('events')">✏️ Edit / Add Events →</button>
+        </div>
+        <div id="home-events-grid" class="weekend"></div>
+
+        <!-- Interactive Next Actions Queue (Owner can add/check/remove right on Home) -->
+        <div data-roles="owner">
+          <div class="section-heading">
+            <span>⚡ Priority Action Queue</span>
+            <button class="btn-ghost" onclick="switchTab('tasks')">View All Tasks →</button>
+          </div>
+          <form onsubmit="quickAddHomeAction(event)" style="display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap;">
+            <input type="text" id="quickActionBadge" class="field-input" placeholder="Tag (e.g. 🚆 Train / 🥂 Reception)" style="max-width: 210px;" />
+            <input type="text" id="quickActionTitle" required class="field-input" placeholder="Add a priority action item right here…" style="flex: 1; min-width: 220px;" />
+            <button type="submit" class="btn-primary-action">➕ Add Priority</button>
+          </form>
+          <div id="home-priority-list" class="next-actions"></div>
+        </div>
+      </section>
+
+      <!-- 2. DASHBOARD -->
+      <section class="panel" id="tab-dashboard" data-roles="owner">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">📊 Wedding Readiness Dashboard</h2>
+            <p class="panel-sub">Real-time progress computed across your Budget categories, Guests &amp; Travel, Vendors, and Tasks.</p>
+          </div>
+        </div>
+
+        <div style="background: linear-gradient(135deg, var(--forest-dk), var(--forest)); color: var(--champagne); border-radius: 22px; padding: 28px 24px; margin-bottom: 22px; box-shadow: var(--shadow-md); border: 1px solid var(--gold);">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 14px; margin-bottom: 20px;">
+            <div>
+              <div style="font-family: var(--font-marc); font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: var(--marigold-lt);">Overall Readiness</div>
+              <div style="font-family: var(--font-display); font-size: 56px; font-weight: 900; line-height: 1; margin-top: 6px;"><span id="dash-overall">–</span>%</div>
+            </div>
+            <div style="text-align: right;">
+              <div style="font-family: var(--font-marc); font-size: 11px; letter-spacing: 2px; color: var(--marigold-lt);">🗓️ Countdown</div>
+              <div style="font-family: var(--font-display); font-size: 32px; font-weight: 700;"><span id="dash-days">–</span> days</div>
+              <div style="font-family: var(--font-serif); font-style: italic; font-size: 13px; color: var(--gold-lt); margin-top: 2px;">until Shubh Vivah</div>
+            </div>
+          </div>
+          <div style="background: rgba(255,255,255,0.15); border-radius: 999px; height: 14px; overflow: hidden;">
+            <div id="dash-progress-bar" style="height: 100%; width: 0%; background: linear-gradient(90deg, var(--marigold), #ffd166); border-radius: 999px; transition: width 0.5s;"></div>
+          </div>
+        </div>
+
+        <h3 class="section-heading">Budget &amp; Planning Categories</h3>
+        <div id="dash-categories" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; margin-bottom: 24px;"></div>
+
+        <h3 class="section-heading">✅ Done · ⏳ In Progress · 🚨 Not Started</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-bottom: 24px;">
+          <div style="background: linear-gradient(135deg, #e8f5e9, #d4edda); border-radius: 18px; padding: 18px; border: 1px solid rgba(60,140,80,0.2);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+              <div style="font-family: var(--font-display); font-weight: 700; color: #1b5e20; font-size: 17px;">✅ Done</div>
+              <div style="font-family: var(--font-display); font-size: 24px; font-weight: 900; color: #1b5e20;" id="dash-done-count">0</div>
+            </div>
+            <ul id="dash-done-list" style="list-style: none; padding: 0; margin: 0; font-family: var(--font-serif); font-size: 14px; color: #1b5e20; max-height: 220px; overflow-y: auto;"></ul>
+          </div>
+          <div style="background: linear-gradient(135deg, #fff8e1, #ffecb3); border-radius: 18px; padding: 18px; border: 1px solid rgba(180,140,50,0.2);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+              <div style="font-family: var(--font-display); font-weight: 700; color: #8c5b00; font-size: 17px;">⏳ In Progress</div>
+              <div style="font-family: var(--font-display); font-size: 24px; font-weight: 900; color: #8c5b00;" id="dash-wip-count">0</div>
+            </div>
+            <ul id="dash-wip-list" style="list-style: none; padding: 0; margin: 0; font-family: var(--font-serif); font-size: 14px; color: #6b4400; max-height: 220px; overflow-y: auto;"></ul>
+          </div>
+          <div style="background: linear-gradient(135deg, #fdecea, #f8d7da); border-radius: 18px; padding: 18px; border: 1px solid rgba(180,50,50,0.2);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+              <div style="font-family: var(--font-display); font-weight: 700; color: #a93226; font-size: 17px;">🚨 Not Started</div>
+              <div style="font-family: var(--font-display); font-size: 24px; font-weight: 900; color: #a93226;" id="dash-todo-count">0</div>
+            </div>
+            <ul id="dash-todo-list" style="list-style: none; padding: 0; margin: 0; font-family: var(--font-serif); font-size: 14px; color: #7a1e15; max-height: 220px; overflow-y: auto;"></ul>
+          </div>
+        </div>
+
+        <h3 class="section-heading">📅 Upcoming Payment Due Dates</h3>
+        <div id="dash-upcoming" class="placeholder-card"></div>
+      </section>
+
+      <!-- 3. VENUES MANAGER (Fully Editable & Dynamic) -->
+      <section class="panel" id="tab-venue" data-roles="owner,viewer">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title" data-roles="owner">🏛️ Venues Manager</h2>
+            <h2 class="panel-title" data-roles="viewer">🏛️ Venues &amp; Maps</h2>
+            <p class="panel-sub" data-roles="owner">Pre-loaded with <strong>Vijan Mahal (Jabalpur)</strong> &amp; <strong>Om Sweets Sector 16 (Faridabad)</strong> — edit any venue detail, change status, or add new venues anytime.</p>
+            <p class="panel-sub" data-roles="viewer"><strong>Vijan Mahal, Jabalpur</strong> for the wedding (Jan 22–24) &amp; <strong>Om Sweets Sector 16, Faridabad</strong> for the reception (Jan 25). Tap any venue for directions.</p>
+          </div>
+          <button data-roles="owner" class="btn-primary-action" onclick="toggleDrawer('venueFormDrawer')">➕ Add / Edit Venue</button>
+        </div>
+
+        <!-- Add / Edit Venue Drawer -->
+        <div id="venueFormDrawer" class="manager-form-card hidden" data-roles="owner">
+          <h3 id="venueFormHeading">➕ Add or Update a Venue</h3>
+          <p class="form-sub">Enter the venue details, Google Maps link, contact person, and photo URLs (comma-separated).</p>
+          <form id="venueManagerForm" onsubmit="saveVenueItem(event)">
+            <input type="hidden" id="venId" />
+            <div class="form-grid">
+              <div>
+                <label class="field-label">Venue Name *</label>
+                <input type="text" id="venName" required class="field-input" placeholder="e.g. Vijan Mahal / Om Sweets Sector 16" />
+              </div>
+              <div>
+                <label class="field-label">Role / Event Type *</label>
+                <input type="text" id="venRole" required class="field-input" placeholder="e.g. Main Wedding & Stay (Jan 22–24)" />
+              </div>
+              <div>
+                <label class="field-label">City &amp; State *</label>
+                <input type="text" id="venCity" required class="field-input" placeholder="e.g. Jabalpur, Madhya Pradesh" />
+              </div>
+              <div>
+                <label class="field-label">Booking Status</label>
+                <select id="venStatus" class="field-input">
+                  <option value="Confirmed">✅ Confirmed</option>
+                  <option value="Probable / In Talks">⏳ Probable / In Talks</option>
+                  <option value="Shortlisted">⭐ Shortlisted</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-grid">
+              <div>
+                <label class="field-label">Full Address</label>
+                <input type="text" id="venAddress" class="field-input" placeholder="Street, Sector/Village, Pin Code" />
+              </div>
+              <div>
+                <label class="field-label">📱 Mitali's Phone</label>
+                <input type="text" id="venPhoneMitali" class="field-input" placeholder="+91 XXXXX XXXXX" />
+              </div>
+              <div>
+                <label class="field-label">📱 Animesh's Phone</label>
+                <input type="text" id="venPhoneAnimesh" class="field-input" placeholder="+91 XXXXX XXXXX" />
+              </div>
+              <div>
+                <label class="field-label">🏨 Venue Desk Phone</label>
+                <input type="text" id="venPhone" class="field-input" placeholder="+91-..." />
+              </div>
+              <div>
+                <label class="field-label">Google Maps Link</label>
+                <input type="text" id="venMapUrl" class="field-input" placeholder="https://maps.google.com/?q=..." />
+              </div>
+              <div>
+                <label class="field-label">Website URL</label>
+                <input type="text" id="venWebUrl" class="field-input" placeholder="https://..." />
+              </div>
+            </div>
+            <div class="form-grid">
+              <div style="grid-column: 1 / -1;">
+                <label class="field-label">Photo Paths or Image URLs (comma-separated)</label>
+                <input type="text" id="venPhotos" class="field-input" placeholder="assets/photos/together/vijan-mahal-hero.png, https://..." />
+              </div>
+            </div>
+            <div style="margin-bottom: 12px;">
+              <label class="field-label">Notes &amp; Highlights</label>
+              <textarea id="venNotes" rows="2" class="field-input" placeholder="Accommodation details, banquet hall notes, timings…"></textarea>
+            </div>
+            <div style="display: flex; gap: 10px;">
+              <button type="submit" class="btn-primary-action">💾 Save Venue</button>
+              <button type="button" class="btn-ghost" onclick="resetVenueForm()">Cancel</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Dynamic Venues List -->
+        <div id="venues-dynamic-list"></div>
+      </section>
+
+      <!-- 4. EVENTS & TIMELINE MANAGER (Fully Editable & Dynamic) -->
+      <section class="panel" id="tab-events" data-roles="owner,viewer">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title" data-roles="owner">🎊 Events &amp; Timeline Manager</h2>
+            <h2 class="panel-title" data-roles="viewer">🎊 Wedding Celebrations</h2>
+            <p class="panel-sub" data-roles="owner">Every function from the <strong>Thu Jan 21 Train Departure</strong> to the <strong>Mon Jan 25 Faridabad Reception</strong> — click ✏️ Edit on any card to update times, dress code, rituals, or add a new function.</p>
+            <p class="panel-sub" data-roles="viewer">Every celebration from the <strong>Welcome &amp; Mehndi on Fri Jan 22</strong> to the <strong>Reception on Mon Jan 25</strong>.</p>
+          </div>
+          <button data-roles="owner" class="btn-primary-action" onclick="toggleDrawer('eventFormDrawer')">➕ Add / Edit Function</button>
+        </div>
+
+        <!-- Add / Edit Event Drawer -->
+        <div id="eventFormDrawer" class="manager-form-card hidden" data-roles="owner">
+          <h3 id="eventFormHeading">➕ Add or Edit a Wedding Function</h3>
+          <p class="form-sub">Customize the date, time, venue, dress code, description, and checklist items.</p>
+          <form id="eventManagerForm" onsubmit="saveEventItem(event)">
+            <input type="hidden" id="evId" />
+            <div class="form-grid">
+              <div>
+                <label class="field-label">Function Name *</label>
+                <input type="text" id="evName" required class="field-input" placeholder="e.g. 🌿 Welcome Party & Mehndi" />
+              </div>
+              <div>
+                <label class="field-label">Day Badge (Short) *</label>
+                <input type="text" id="evDayBadge" required class="field-input" placeholder="e.g. FRI · JAN 22" />
+              </div>
+              <div>
+                <label class="field-label">Time Window *</label>
+                <input type="text" id="evTime" required class="field-input" placeholder="e.g. 11:00 AM – 12:00 PM" />
+              </div>
+              <div>
+                <label class="field-label">Venue / Location *</label>
+                <input type="text" id="evVenue" required class="field-input" placeholder="e.g. Vijan Mahal, Jabalpur" />
+              </div>
+            </div>
+            <div class="form-grid">
+              <div>
+                <label class="field-label">Dress Code / Attire Vibe</label>
+                <input type="text" id="evDress" class="field-input" placeholder="e.g. Shades of Yellow / Traditional" />
+              </div>
+              <div>
+                <label class="field-label">Card Color Style</label>
+                <select id="evStyle" class="field-input">
+                  <option value="mehndi">🌿 Mehndi Emerald Green</option>
+                  <option value="sangeet">💃 Sangeet Plum/Crimson</option>
+                  <option value="haldi">🟡 Haldi Marigold Gold</option>
+                  <option value="mandap">🔥 Shaadi / Pheras Sindoor Red</option>
+                  <option value="train">🚆 Travel Navy</option>
+                  <option value="reception">🥂 Reception Deep Wine</option>
+                </select>
+              </div>
+            </div>
+            <div style="margin-bottom: 12px;">
+              <label class="field-label">Description &amp; Highlights</label>
+              <textarea id="evDesc" rows="2" class="field-input" placeholder="What happens during this function…"></textarea>
+            </div>
+            <div style="margin-bottom: 12px;">
+              <label class="field-label">Action Items / Rituals / Checklist Notes</label>
+              <input type="text" id="evTodo" class="field-input" placeholder="e.g. Mehndi artists · welcome dhol · rings ready" />
+            </div>
+            <div style="display: flex; gap: 10px;">
+              <button type="submit" class="btn-primary-action">💾 Save Function</button>
+              <button type="button" class="btn-ghost" onclick="resetEventForm()">Cancel</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Dynamic Events Grid -->
+        <div id="events-dynamic-grid" class="event-grid-lg"></div>
+      </section>
+
+      <!-- 5. GUESTS & TRAVEL MANAGER (Side × Family/Friends Triage, Train, Plane, Ticket Follow-Up & Airport Cab Manager) -->
+      <section class="panel" id="tab-guests" data-roles="owner">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">👥 Guests, Travel &amp; Airport Cab Manager</h2>
+            <p class="panel-sub">Differentiate <strong>Groom vs Bride Side</strong> and <strong>Family vs Friends</strong> — track who is on the <strong>Thu Jan 21 Train</strong>, who needs a <strong>Ticket Follow-up</strong>, assign <strong>Airport/Station Cabs</strong>, and send 1-click WhatsApp updates with the Guest App link.</p>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button class="btn-primary-action" onclick="toggleDrawer('guestAddDrawer')">➕ Add Guest / Family</button>
+            <button class="btn-ghost" onclick="toggleDrawer('guestBulkDrawer')">📋 Bulk Paste List</button>
+            <button class="btn-ghost" onclick="syncOnlineRsvpsToMaster(true)">🔄 Merge Online RSVPs</button>
+            <button class="btn-ghost" onclick="exportMasterGuestsCsv()">⬇ Export CSV</button>
+          </div>
+        </div>
+
+        <!-- Add / Edit Guest Drawer -->
+        <div id="guestAddDrawer" class="manager-form-card hidden">
+          <h3 id="guestFormHeading">➕ Add or Edit Guest / Family Entry</h3>
+          <p class="form-sub">Enter the guest or family head, Side (Groom/Bride), Group (Family/Friends), Mode of Transport, Ticket Follow-up status, and Airport Cab / Vijan Mahal Room assignment.</p>
+          <form id="guestManagerForm" onsubmit="saveGuestItem(event)">
+            <input type="hidden" id="gId" />
+            <div class="form-grid">
+              <div>
+                <label class="field-label">Guest / Family Name *</label>
+                <input type="text" id="gName" required class="field-input" placeholder="e.g. Sunita Jindal / Rahul & Family" />
+              </div>
+              <div>
+                <label class="field-label">Side *</label>
+                <select id="gSide" class="field-input">
+                  <option value="Groom">🤵 Groom's Side (Faridabad)</option>
+                  <option value="Bride">👰 Bride's Side (Jabalpur)</option>
+                  <option value="Both">💛 Common / Mutual</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label">Relation Group *</label>
+                <select id="gBucket" class="field-input">
+                  <option value="Family">👨‍👩‍👧‍👦 Family / Relative</option>
+                  <option value="Friends">🎉 Friends / Colleagues</option>
+                  <option value="Reception Only">🥂 Faridabad Reception Only</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label">Total Heads (Members) *</label>
+                <input type="number" id="gHeads" min="1" value="1" required class="field-input" />
+              </div>
+            </div>
+            <div class="form-grid">
+              <div>
+                <label class="field-label">Mode of Transport *</label>
+                <select id="gTravelMode" class="field-input">
+                  <option value="Train (Thu Jan 21 Eve)">🚆 Train (Thu Jan 21 Eve · Faridabad → JBP)</option>
+                  <option value="Flight (Own Plane)">✈️ Flight (Coming by Plane to JLR)</option>
+                  <option value="Own Train / Car">🚆/🚗 Own Train or Car to Jabalpur</option>
+                  <option value="Local Jabalpur">🏠 Local Jabalpur (No Travel)</option>
+                  <option value="Faridabad Reception Only">🥂 Faridabad Reception Only (Jan 25)</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label">Ticket Follow-Up Status</label>
+                <select id="gTicketStatus" class="field-input">
+                  <option value="Follow-up Needed">⏳ Follow-up Needed (Ask for Ticket)</option>
+                  <option value="Ticket Booked">🎟️ Ticket Booked / PNR Received</option>
+                  <option value="Train Group (Thu Jan 21)">🚆 Groom Family Train Group</option>
+                  <option value="N/A">— N/A (Local / Reception Only)</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label">Train Coach/Berth or Flight No. &amp; Time</label>
+                <input type="text" id="gTravelDetails" class="field-input" placeholder="e.g. 2AC A1 #14 / IndiGo 6E-2104 Jan 22 10:30 AM" />
+              </div>
+              <div>
+                <label class="field-label">🚕 Airport / Station Cab Pickup</label>
+                <input type="text" id="gCab" class="field-input" placeholder="e.g. Cab #1 (10:30 AM JLR) / Station Bus" />
+              </div>
+            </div>
+            <div class="form-grid">
+              <div>
+                <label class="field-label">🏨 Vijan Mahal Room Allocation</label>
+                <input type="text" id="gRoom" class="field-input" placeholder="e.g. Room 204 / Suite 1" />
+              </div>
+              <div>
+                <label class="field-label">RSVP Status</label>
+                <select id="gStatus" class="field-input">
+                  <option value="Confirmed">✅ Confirmed</option>
+                  <option value="Ticket Follow-up Needed">⏳ Ticket Follow-up Needed</option>
+                  <option value="Ticket Booked">🎟️ Ticket Booked</option>
+                  <option value="Invited / Pending">📨 Invited / Pending</option>
+                  <option value="Declined">❌ Declined</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label">WhatsApp Phone</label>
+                <input type="text" id="gPhone" class="field-input" placeholder="+91 98765 43210" />
+              </div>
+              <div>
+                <label class="field-label">Departing City</label>
+                <input type="text" id="gCity" class="field-input" placeholder="e.g. Faridabad / Delhi / Bengaluru" />
+              </div>
+              <div>
+                <label class="field-label">🏰 Attending Jabalpur (Jan 22–24)?</label>
+                <select id="gAttendJabalpur" class="field-input">
+                  <option value="yes">✅ Yes — Attending Jabalpur</option>
+                  <option value="no">❌ No — Not Attending Jabalpur</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label">🥂 Attending Faridabad Reception (Jan 25)?</label>
+                <select id="gAttendReception" class="field-input">
+                  <option value="yes">🥂 Yes — Attending Reception</option>
+                  <option value="no">❌ No — Not Attending Reception</option>
+                </select>
+              </div>
+            </div>
+            <div style="margin-bottom: 12px;">
+              <label class="field-label">Notes (Return gift tier, cab sharing notes, special requests)</label>
+              <input type="text" id="gNotes" class="field-input" placeholder="e.g. Needs airport cab · Mithai + Home Good gift" />
+            </div>
+            <div style="display: flex; gap: 10px;">
+              <button type="submit" class="btn-primary-action">💾 Save Guest</button>
+              <button type="button" class="btn-ghost" onclick="resetGuestForm()">Cancel</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Bulk Paste Guests Drawer -->
+        <div id="guestBulkDrawer" class="manager-form-card hidden">
+          <h3>📋 Bulk Add Guests (One per line)</h3>
+          <p class="form-sub">Paste names below (one per line). You can optionally include headcount after a comma, like <code>Bhanu Jindal, 1</code> or <code>Uncle &amp; Family, 4</code> — and assign their Side, Family/Friend group, and Transport Mode:</p>
+          <form onsubmit="bulkImportGuests(event)">
+            <div class="form-grid">
+              <div>
+                <label class="field-label">1. Assign Side</label>
+                <select id="bulkSide" class="field-input">
+                  <option value="Groom">🤵 Groom's Side (Faridabad)</option>
+                  <option value="Bride">👰 Bride's Side (Jabalpur)</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label">2. Assign Relation Group</label>
+                <select id="bulkBucket" class="field-input">
+                  <option value="Family">👨‍👩‍👧‍👦 Family / Relative</option>
+                  <option value="Friends">🎉 Friends / Colleagues</option>
+                  <option value="Reception Only">🥂 Faridabad Reception Only</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label">3. Assign Transport Mode</label>
+                <select id="bulkTravelMode" class="field-input">
+                  <option value="Train (Thu Jan 21 Eve)">🚆 Train (Thu Jan 21 Eve · Faridabad → JBP)</option>
+                  <option value="Flight (Own Plane)">✈️ Flight (Coming by Plane — Follow up for Ticket/Cab)</option>
+                  <option value="Own Train / Car">🚆/🚗 Own Train or Car (Follow up for Ticket/Cab)</option>
+                  <option value="Local Jabalpur">🏠 Local Jabalpur</option>
+                  <option value="Faridabad Reception Only">🥂 Faridabad Reception Only (Jan 25)</option>
+                </select>
+              </div>
+            </div>
+            <textarea id="bulkGuestText" rows="5" required class="field-input" placeholder="Sunita Jindal, 1&#10;Bhanu Jindal, 1&#10;Mama Ji & Family, 3&#10;Shivam, 1" style="margin-bottom: 12px;"></textarea>
+            <div style="display: flex; gap: 10px;">
+              <button type="submit" class="btn-primary-action">➕ Import All Lines</button>
+              <button type="button" class="btn-ghost" onclick="toggleDrawer('guestBulkDrawer')">Close</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- 8 Live Bifurcation Stat Cards (Side × Family/Friends × Transport/Cab/Follow-up) -->
+        <div class="stats" style="margin-bottom: 16px; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));">
+          <div class="stat" style="background: linear-gradient(135deg, var(--forest-dk), var(--forest)); color: var(--champagne);">
+            <div class="stat-num" id="mgr-total-heads" style="color: var(--marigold-lt);">0</div>
+            <div class="stat-label" style="color: var(--champagne);">🎯 Total Master Heads</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num" id="mgr-groom-split" style="font-size: 22px;">0 Fam · 0 Frnd</div>
+            <div class="stat-label">🤵 Groom Side Heads</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num" id="mgr-bride-split" style="font-size: 22px;">0 Fam · 0 Frnd</div>
+            <div class="stat-label">👰 Bride Side Heads</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num" id="mgr-train-heads">0</div>
+            <div class="stat-label">🚆 Train (Thu Jan 21)</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num" id="mgr-flight-heads">0</div>
+            <div class="stat-label">✈️ Plane Group Heads</div>
+          </div>
+          <div class="stat" style="border-color: #f39c12; background: #fffdf5;">
+            <div class="stat-num" id="mgr-followup-heads" style="color: #b7791f;">0</div>
+            <div class="stat-label">⏳ Ticket Follow-Up Queue</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num" id="mgr-cab-heads">0</div>
+            <div class="stat-label">🚕 Need Airport/Stn Cab</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num" id="mgr-jbp-stay-heads">0</div>
+            <div class="stat-label">🏨 Vijan Mahal Stay Heads</div>
+          </div>
+          <div class="stat" style="border-color: var(--marigold); background: #fff9f2;">
+            <div class="stat-num" id="mgr-reception-heads" style="color: var(--forest);">0</div>
+            <div class="stat-label">🥂 Faridabad Reception Heads</div>
+          </div>
+        </div>
+
+        <!-- 1-Click Quick Segment Filter Pills -->
+        <div id="guest-segment-pills" style="display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 14px;">
+          <button type="button" class="btn-primary-action seg-pill" data-seg="all" onclick="setGuestSegment('all')">All Guests</button>
+          <button type="button" class="btn-ghost seg-pill" data-seg="groom_family" onclick="setGuestSegment('groom_family')">🤵 Groom · Family</button>
+          <button type="button" class="btn-ghost seg-pill" data-seg="groom_friends" onclick="setGuestSegment('groom_friends')">🤵 Groom · Friends</button>
+          <button type="button" class="btn-ghost seg-pill" data-seg="bride_family" onclick="setGuestSegment('bride_family')">👰 Bride · Family</button>
+          <button type="button" class="btn-ghost seg-pill" data-seg="bride_friends" onclick="setGuestSegment('bride_friends')">👰 Bride · Friends</button>
+          <button type="button" class="btn-ghost seg-pill" data-seg="train" onclick="setGuestSegment('train')">🚆 Train (Thu Jan 21)</button>
+          <button type="button" class="btn-ghost seg-pill" data-seg="flight" onclick="setGuestSegment('flight')">✈️ Flights</button>
+          <button type="button" class="btn-ghost seg-pill" data-seg="followup" onclick="setGuestSegment('followup')">⏳ Needs Ticket Follow-Up</button>
+          <button type="button" class="btn-ghost seg-pill" data-seg="cab" onclick="setGuestSegment('cab')">🚕 Airport Cab Queue</button>
+          <button type="button" class="btn-ghost seg-pill" data-seg="reception" onclick="setGuestSegment('reception')">🥂 Faridabad Reception</button>
+        </div>
+
+        <!-- Search & Dropdown Filter Bar -->
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; align-items: center;">
+          <input type="text" id="guest-search" oninput="renderMasterGuests()" placeholder="🔍 Search guest name, city, flight, cab, room…" class="field-input" style="max-width: 300px;" />
+          <select id="guest-filter-travel" onchange="renderMasterGuests()" class="field-input" style="max-width: 240px;">
+            <option value="all">All Transport Modes</option>
+            <option value="Train (Thu Jan 21 Eve)">🚆 Train (Thu Jan 21 Eve)</option>
+            <option value="Flight (Own Plane)">✈️ Flight (Own Plane)</option>
+            <option value="Own Train / Car">🚆/🚗 Own Train or Car</option>
+            <option value="Local Jabalpur">🏠 Local Jabalpur</option>
+            <option value="Faridabad Reception Only">🥂 Faridabad Reception Only</option>
+          </select>
+          <select id="guest-filter-side" onchange="renderMasterGuests()" class="field-input" style="max-width: 190px;">
+            <option value="all">All Sides</option>
+            <option value="Groom">🤵 Groom's Side</option>
+            <option value="Bride">👰 Bride's Side</option>
+            <option value="Both">💛 Common</option>
+          </select>
+        </div>
+
+        <!-- Master Guest Triage Table -->
+        <div class="placeholder-card" style="padding: 0; overflow: hidden; margin-bottom: 32px;">
+          <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; font-family: var(--font-body); font-size: 13px;">
+              <thead>
+                <tr style="background: linear-gradient(135deg, var(--forest-dk), var(--forest)); color: var(--champagne);">
+                  <th style="padding: 12px 10px; text-align: left; font-family: var(--font-marc); font-size: 10.5px; letter-spacing: 1px;">GUEST / FAMILY</th>
+                  <th style="padding: 12px 10px; text-align: left; font-family: var(--font-marc); font-size: 10.5px; letter-spacing: 1px;">SIDE &amp; GROUP</th>
+                  <th style="padding: 12px 10px; text-align: center; font-family: var(--font-marc); font-size: 10.5px; letter-spacing: 1px;">HEADS</th>
+                  <th style="padding: 12px 10px; text-align: left; font-family: var(--font-marc); font-size: 10.5px; letter-spacing: 1px;">TRANSPORT &amp; TICKET STATUS</th>
+                  <th style="padding: 12px 10px; text-align: left; font-family: var(--font-marc); font-size: 10.5px; letter-spacing: 1px;">FLIGHT / COACH NO.</th>
+                  <th style="padding: 12px 10px; text-align: left; font-family: var(--font-marc); font-size: 10.5px; letter-spacing: 1px;">ARRIVAL DATE</th>
+                  <th style="padding: 12px 10px; text-align: left; font-family: var(--font-marc); font-size: 10.5px; letter-spacing: 1px;">ARRIVAL TIME</th>
+                  <th style="padding: 12px 10px; text-align: left; font-family: var(--font-marc); font-size: 10.5px; letter-spacing: 1px;">🚕 AIRPORT / STN CAB</th>
+                  <th style="padding: 12px 10px; text-align: left; font-family: var(--font-marc); font-size: 10.5px; letter-spacing: 1px;">🏨 VIJAN MAHAL ROOM</th>
+                  <th style="padding: 12px 10px; text-align: right; font-family: var(--font-marc); font-size: 10.5px; letter-spacing: 1px;">FOLLOW-UP &amp; ACTIONS</th>
+                </tr>
+              </thead>
+              <tbody id="master-guests-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Online RSVP Feed from Save-the-Date Website (Supabase) -->
+        <div class="section-heading">
+          <span>🌐 Live Online RSVP Feed (<span id="rsvp-sync-status" style="font-size: 13px; font-weight: normal;">connecting…</span>)</span>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button class="btn-primary-action" onclick="syncOnlineRsvpsToMaster(true)">🔄 Sync All into Master Triage Table</button>
+            <button class="btn-ghost" onclick="fetchRsvps()">🔄 Refresh Feed</button>
+            <button class="btn-ghost" onclick="exportRsvpsCsv()">⬇ Export Online RSVPs</button>
+          </div>
+        </div>
+        <div class="stats" style="margin-bottom: 14px;">
+          <div class="stat"><div class="stat-num" id="rsvp-total">–</div><div class="stat-label">Web Responses</div></div>
+          <div class="stat"><div class="stat-num" id="rsvp-yes">–</div><div class="stat-label">Web Yes 🌸</div></div>
+          <div class="stat"><div class="stat-num" id="rsvp-heads">–</div><div class="stat-label">Web Heads</div></div>
+          <div class="stat"><div class="stat-num" id="rsvp-no">–</div><div class="stat-label">Web Declined</div></div>
+        </div>
+        <div class="placeholder-card" style="padding: 0; overflow: hidden;">
+          <div style="overflow-x: auto;">
+            <table id="rsvp-table" style="width: 100%; border-collapse: collapse; font-family: var(--font-body); font-size: 13px;">
+              <thead>
+                <tr style="background: var(--ivory-warm); color: var(--forest);">
+                  <th style="padding: 10px; text-align: left;">When</th>
+                  <th style="padding: 10px; text-align: left;">Name</th>
+                  <th style="padding: 10px; text-align: left;">Side &amp; Group</th>
+                  <th style="padding: 10px; text-align: center;">RSVP</th>
+                  <th style="padding: 10px; text-align: left;">Phone</th>
+                  <th style="padding: 10px; text-align: left;">Transport Mode</th>
+                  <th style="padding: 10px; text-align: left;">Ticket &amp; Arrival</th>
+                  <th style="padding: 10px; text-align: left;">Party</th>
+                </tr>
+              </thead>
+              <tbody id="rsvp-tbody">
+                <tr><td colspan="8" style="padding: 24px; text-align: center; color: var(--muted); font-style: italic;">Loading online RSVPs…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. ACCOMMODATION & VIJAN MAHAL ROOM ALLOCATION MANAGER -->
+      <section class="panel" id="tab-accommodation" data-roles="owner">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">🏨 Stay &amp; Room Allocation Manager</h2>
+            <p class="panel-sub">All wedding events and guest accommodations are at <strong>Vijan Mahal, Jabalpur</strong>. Assign rooms, track check-in/out times, and manage room blocks.</p>
+          </div>
+          <button class="btn-primary-action" onclick="toggleDrawer('roomAddDrawer')">➕ Add Room / Suite Assignment</button>
+        </div>
+
+        <!-- Add Room Drawer -->
+        <div id="roomAddDrawer" class="manager-form-card hidden">
+          <h3>➕ Assign a Room / Suite at Vijan Mahal</h3>
+          <p class="form-sub">Keep track of which family or friends group is assigned to which room at Vijan Mahal.</p>
+          <form id="roomManagerForm" onsubmit="saveRoomItem(event)">
+            <input type="hidden" id="rmId" />
+            <div class="form-grid">
+              <div>
+                <label class="field-label">Room No. / Suite Name *</label>
+                <input type="text" id="rmNumber" required class="field-input" placeholder="e.g. Room 101 / Suite A" />
+              </div>
+              <div>
+                <label class="field-label">Room Category</label>
+                <input type="text" id="rmType" class="field-input" placeholder="e.g. Deluxe Double / Family Suite" />
+              </div>
+              <div>
+                <label class="field-label">Assigned Guests *</label>
+                <input type="text" id="rmGuests" required class="field-input" placeholder="e.g. Sunita Jindal & Family" />
+              </div>
+              <div>
+                <label class="field-label">Occupancy (Heads)</label>
+                <input type="number" id="rmHeads" min="1" value="2" class="field-input" />
+              </div>
+            </div>
+            <div class="form-grid">
+              <div>
+                <label class="field-label">Check-in Date &amp; Time</label>
+                <input type="text" id="rmCheckIn" class="field-input" value="Fri Jan 22, 2027 · 7:00 AM" />
+              </div>
+              <div>
+                <label class="field-label">Check-out Date &amp; Time</label>
+                <input type="text" id="rmCheckOut" class="field-input" value="Sun Jan 24, 2027 · After Pheras" />
+              </div>
+              <div>
+                <label class="field-label">Notes</label>
+                <input type="text" id="rmNotes" class="field-input" placeholder="e.g. Ground floor preferred / Extra mattress" />
+              </div>
+            </div>
+            <div style="display: flex; gap: 10px;">
+              <button type="submit" class="btn-primary-action">💾 Save Room Assignment</button>
+              <button type="button" class="btn-ghost" onclick="toggleDrawer('roomAddDrawer')">Cancel</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Accommodation Stats -->
+        <div class="stats" style="margin-bottom: 20px;">
+          <div class="stat"><div class="stat-num" id="stay-rooms-count">0</div><div class="stat-label">🛏️ Rooms Assigned</div></div>
+          <div class="stat"><div class="stat-num" id="stay-assigned-heads">0</div><div class="stat-label">👥 Guests Placed in Rooms</div></div>
+          <div class="stat"><div class="stat-num" id="stay-need-rooms-heads">0</div><div class="stat-label">🚆/✈️ Total Traveling Heads</div></div>
+        </div>
+
+        <div id="rooms-dynamic-grid" class="vendor-grid"></div>
+      </section>
+
+      <!-- 7. VENDORS TRACKER -->
+      <section class="panel" id="tab-vendors" data-roles="owner">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">🤝 Vendor Recommendations &amp; Tracker</h2>
+            <p class="panel-sub">Add and track any vendor recommendation anytime — filter by category, location, or booking status.</p>
+          </div>
+        </div>
+
+        <div class="manager-form-card">
+          <h3>➕ Add a Vendor Recommendation</h3>
+          <p class="form-sub">Save any vendor recommendation (for Jabalpur, Faridabad Reception, shopping, photography, makeup, gifts, etc.) so everyone can keep track.</p>
+          <form id="vendorAddForm" onsubmit="addVendorRecommendation(event)" style="display: flex; flex-direction: column; gap: 12px;">
+            <div class="form-grid">
+              <div>
+                <label class="field-label">Vendor Name *</label>
+                <input id="vName" type="text" required placeholder="e.g., Studio ABC / Om Sweets" class="field-input">
+              </div>
+              <div>
+                <label class="field-label">Category *</label>
+                <select id="vCategory" required class="field-input">
+                  <option value="Reception Venue & Catering">🥂 Reception Venue &amp; Catering</option>
+                  <option value="Photographer / Videographer">📸 Photographer / Videographer</option>
+                  <option value="Makeup & Mehndi">💄 Makeup &amp; Mehndi</option>
+                  <option value="Decor & Florals">🌸 Decor &amp; Florals</option>
+                  <option value="DJ / Dhol / Band">🥁 DJ / Dhol / Band</option>
+                  <option value="Groom / Bridal Shopping">🤵 Groom / Bridal Shopping</option>
+                  <option value="Return Gifts & Mithai">🎁 Return Gifts &amp; Mithai</option>
+                  <option value="Pandit / Rituals">🕉️ Pandit / Rituals</option>
+                  <option value="Travel & Transport">🚆 Travel &amp; Transport</option>
+                  <option value="Other">✨ Other</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label">City / Location</label>
+                <input id="vLocation" type="text" placeholder="e.g., Jabalpur / Faridabad / Delhi" class="field-input">
+              </div>
+              <div>
+                <label class="field-label">Recommended By</label>
+                <input id="vRecBy" type="text" placeholder="e.g., Mitali / Animesh / Family" class="field-input">
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div>
+                <label class="field-label">Phone / WhatsApp</label>
+                <input id="vPhone" type="text" placeholder="+91 ..." class="field-input">
+              </div>
+              <div>
+                <label class="field-label">Website / Instagram Link</label>
+                <input id="vLink" type="text" placeholder="https://... or @handle" class="field-input">
+              </div>
+              <div>
+                <label class="field-label">Est. Quote / Price (₹)</label>
+                <input id="vPrice" type="text" placeholder="e.g., ₹50,000" class="field-input">
+              </div>
+              <div>
+                <label class="field-label">Status</label>
+                <select id="vStatus" class="field-input">
+                  <option value="Recommended">💡 Recommended</option>
+                  <option value="Contacted">📞 Contacted / In Talks</option>
+                  <option value="Shortlisted">⭐ Shortlisted</option>
+                  <option value="Booked">✅ Booked</option>
+                  <option value="Skipped">❌ Skipped</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="field-label">Notes / Details</label>
+              <textarea id="vNotes" rows="2" placeholder="Package details, pros/cons, contact person…" class="field-input"></textarea>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <button type="submit" class="btn-primary-action">➕ Save Recommendation</button>
+              <span id="vendorSavedMsg" style="display: none; font-family: var(--font-serif); font-style: italic; color: #16a765; font-size: 14px;">✅ Vendor recommendation saved!</span>
+            </div>
+          </form>
+        </div>
+
+        <div class="stats" style="margin-bottom: 18px;">
+          <div class="stat"><div class="stat-num" id="vendors-total-count">0</div><div class="stat-label">Total recommendations</div></div>
+          <div class="stat"><div class="stat-num" id="vendors-shortlisted-count">0</div><div class="stat-label">⭐ Shortlisted / In Talks</div></div>
+          <div class="stat" style="background: linear-gradient(135deg, var(--forest-dk), var(--forest)); color: var(--champagne);"><div class="stat-num" id="vendors-booked-count" style="color: var(--marigold-lt);">0</div><div class="stat-label" style="color: var(--champagne);">✅ Booked</div></div>
+        </div>
+
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; align-items: center;">
+          <select id="vendor-filter-cat" onchange="renderVendorRecommendations()" class="field-input" style="max-width: 240px;">
+            <option value="all">All Categories</option>
+            <option value="Reception Venue & Catering">🥂 Reception Venue &amp; Catering</option>
+            <option value="Photographer / Videographer">📸 Photographer / Videographer</option>
+            <option value="Makeup & Mehndi">💄 Makeup &amp; Mehndi</option>
+            <option value="Decor & Florals">🌸 Decor &amp; Florals</option>
+            <option value="DJ / Dhol / Band">🥁 DJ / Dhol / Band</option>
+            <option value="Groom / Bridal Shopping">🤵 Groom / Bridal Shopping</option>
+            <option value="Return Gifts & Mithai">🎁 Return Gifts &amp; Mithai</option>
+            <option value="Pandit / Rituals">🕉️ Pandit / Rituals</option>
+            <option value="Travel & Transport">🚆 Travel &amp; Transport</option>
+            <option value="Other">✨ Other</option>
+          </select>
+          <select id="vendor-filter-status" onchange="renderVendorRecommendations()" class="field-input" style="max-width: 200px;">
+            <option value="all">All Statuses</option>
+            <option value="Recommended">💡 Recommended</option>
+            <option value="Contacted">📞 Contacted / In Talks</option>
+            <option value="Shortlisted">⭐ Shortlisted</option>
+            <option value="Booked">✅ Booked</option>
+            <option value="Skipped">❌ Skipped</option>
+          </select>
+        </div>
+
+        <div id="vendors-dynamic-grid" class="vendor-grid"></div>
+      </section>
+
+      <!-- 8. TASKS & RITUALS MANAGER (Interactive Checklist & Delegation) -->
+      <section class="panel" id="tab-tasks" data-roles="owner">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">✅ Tasks, Rituals &amp; Assignments</h2>
+            <p class="panel-sub">Assign tasks to Animesh, Mitali, family members, or friends — filter by event, assignee, or completion status.</p>
+          </div>
+        </div>
+
+        <div class="manager-form-card">
+          <h3>➕ Create a Task or Ritual Item</h3>
+          <form id="taskAddForm" onsubmit="saveTaskItem(event)">
+            <div class="form-grid">
+              <div style="grid-column: span 2;">
+                <label class="field-label">Task / Ritual Title *</label>
+                <input type="text" id="tTitle" required class="field-input" placeholder="e.g. Book Thu Jan 21 Train Tickets / Buy Sehra & Safa" />
+              </div>
+              <div>
+                <label class="field-label">Event / Category</label>
+                <select id="tCategory" class="field-input">
+                  <option value="🚆 Train & Flights">🚆 Train &amp; Flights</option>
+                  <option value="🌿 Welcome & Mehndi">🌿 Welcome &amp; Mehndi</option>
+                  <option value="💃 Sangeet & Engagement">💃 Sangeet &amp; Engagement</option>
+                  <option value="🟡 Haldi Party">🟡 Haldi Party</option>
+                  <option value="🐎 Baraat & Shaadi">🐎 Baraat &amp; Shaadi</option>
+                  <option value="🔥 Pheras & Rituals">🔥 Pheras &amp; Rituals</option>
+                  <option value="🥂 Faridabad Reception">🥂 Faridabad Reception</option>
+                  <option value="🤵 Shopping & Outfits">🤵 Shopping &amp; Outfits</option>
+                  <option value="🎁 Return Gifts (3-Way)">🎁 Return Gifts (3-Way)</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label">Assigned To (Owner)</label>
+                <input type="text" id="tOwner" class="field-input" placeholder="e.g. Animesh / Mitali / Bhanu" />
+              </div>
+            </div>
+            <div class="form-grid">
+              <div>
+                <label class="field-label">Due Date</label>
+                <input type="date" id="tDue" class="field-input" />
+              </div>
+              <div>
+                <label class="field-label">Priority</label>
+                <select id="tPriority" class="field-input">
+                  <option value="High">🔥 High Priority</option>
+                  <option value="Medium" selected>⚡ Medium</option>
+                  <option value="Low">🌱 Low</option>
+                </select>
+              </div>
+              <div style="grid-column: span 2;">
+                <label class="field-label">Notes</label>
+                <input type="text" id="tNotes" class="field-input" placeholder="Extra instructions or quantities…" />
+              </div>
+            </div>
+            <button type="submit" class="btn-primary-action">➕ Add Task</button>
+          </form>
+        </div>
+
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px;">
+          <select id="task-filter-cat" onchange="renderTasksManager()" class="field-input" style="max-width: 220px;">
+            <option value="all">All Categories</option>
+            <option value="🚆 Train & Flights">🚆 Train &amp; Flights</option>
+            <option value="🌿 Welcome & Mehndi">🌿 Welcome &amp; Mehndi</option>
+            <option value="💃 Sangeet & Engagement">💃 Sangeet &amp; Engagement</option>
+            <option value="🟡 Haldi Party">🟡 Haldi Party</option>
+            <option value="🐎 Baraat & Shaadi">🐎 Baraat &amp; Shaadi</option>
+            <option value="🔥 Pheras & Rituals">🔥 Pheras &amp; Rituals</option>
+            <option value="🥂 Faridabad Reception">🥂 Faridabad Reception</option>
+            <option value="🤵 Shopping & Outfits">🤵 Shopping &amp; Outfits</option>
+            <option value="🎁 Return Gifts (3-Way)">🎁 Return Gifts (3-Way)</option>
+          </select>
+          <select id="task-filter-status" onchange="renderTasksManager()" class="field-input" style="max-width: 180px;">
+            <option value="all">All Statuses</option>
+            <option value="open">⏳ Open / In Progress</option>
+            <option value="done">✅ Completed</option>
+          </select>
+        </div>
+
+        <div id="tasks-dynamic-list" class="next-actions"></div>
+      </section>
+
+      <!-- 9. BUDGET & RETURN GIFTS MANAGER (Owner Only · Dynamic Categories + Sub-Item Breakdown) -->
+      <section class="panel" id="tab-budget" data-roles="owner">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">🔒 Budget &amp; Return Gifts Manager</h2>
+            <p class="panel-sub">Owner-only financial tracker · Includes Groom Shopping, Train/Plane Tickets, Faridabad Reception, 3-Way Return Gifts (Mithai Boxes, Lifafa, Home Goods) + Empty Placeholders for Vijan Mahal, and custom categories.</p>
+          </div>
+          <button class="btn-primary-action" onclick="toggleDrawer('budgetAddCatDrawer')">➕ Add Custom Budget Category</button>
+        </div>
+
+        <!-- Add Custom Budget Category Drawer -->
+        <div id="budgetAddCatDrawer" class="manager-form-card hidden">
+          <h3>➕ Add a New Budget Category</h3>
+          <p class="form-sub">Need to track another expense category (e.g., Photography, Dhol, Makeup, Contingency)? Add it anytime.</p>
+          <form onsubmit="addCustomBudgetCategory(event)">
+            <div class="form-grid">
+              <div>
+                <label class="field-label">Icon (Emoji)</label>
+                <input type="text" id="bcIcon" value="✨" class="field-input" />
+              </div>
+              <div>
+                <label class="field-label">Category Name *</label>
+                <input type="text" id="bcName" required placeholder="e.g. Reception Photographer / Dhol" class="field-input" />
+              </div>
+              <div>
+                <label class="field-label">Default Vendor / Description</label>
+                <input type="text" id="bcVendor" placeholder="e.g. Faridabad Photographer" class="field-input" />
+              </div>
+              <div>
+                <label class="field-label">Target Budget (₹)</label>
+                <input type="number" id="bcTarget" placeholder="0" class="field-input" />
+              </div>
+            </div>
+            <div style="display: flex; gap: 10px;">
+              <button type="submit" class="btn-primary-action">➕ Create Category</button>
+              <button type="button" class="btn-ghost" onclick="toggleDrawer('budgetAddCatDrawer')">Cancel</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Summary Hero Card -->
+        <div style="background: linear-gradient(135deg, var(--forest-dk), var(--forest)); color: var(--champagne); border-radius: 22px; padding: 26px 22px; margin-bottom: 22px; text-align: center; box-shadow: var(--shadow-md); border: 1px solid var(--gold);">
+          <div style="font-family: var(--font-marc); font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: var(--marigold-lt); margin-bottom: 6px;">💰 Total Target Budget</div>
+          <div style="font-family: var(--font-display); font-size: 56px; font-weight: 900; line-height: 1; color: var(--champagne);"><span class="curr-sym">₹</span><span id="budget-target">0</span></div>
+          <div style="font-family: var(--font-serif); font-style: italic; font-size: 14px; margin-top: 6px; color: var(--gold-lt);">enter your target, actuals, or unit calculators below — totals update live</div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; margin-top: 20px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,0.15);">
+            <div>
+              <div style="font-family: var(--font-display); font-size: 28px; font-weight: 700; color: var(--champagne);"><span class="curr-sym">₹</span><span id="budget-actual">0</span></div>
+              <div style="font-family: var(--font-marc); font-size: 10px; letter-spacing: 1.5px; color: var(--gold-lt); text-transform: uppercase; margin-top: 4px;">Total committed</div>
+            </div>
+            <div>
+              <div style="font-family: var(--font-display); font-size: 28px; font-weight: 700; color: #7bed9f;"><span class="curr-sym">₹</span><span id="budget-paid">0</span></div>
+              <div style="font-family: var(--font-marc); font-size: 10px; letter-spacing: 1.5px; color: var(--gold-lt); text-transform: uppercase; margin-top: 4px;">Paid so far</div>
+            </div>
+            <div>
+              <div style="font-family: var(--font-display); font-size: 28px; font-weight: 700; color: #ffd166;"><span class="curr-sym">₹</span><span id="budget-pending">0</span></div>
+              <div style="font-family: var(--font-marc); font-size: 10px; letter-spacing: 1.5px; color: var(--gold-lt); text-transform: uppercase; margin-top: 4px;">Pending due</div>
+            </div>
+            <div>
+              <div style="font-family: var(--font-display); font-size: 28px; font-weight: 700; color: var(--champagne);"><span class="curr-sym">₹</span><span id="budget-remaining">0</span></div>
+              <div style="font-family: var(--font-marc); font-size: 10px; letter-spacing: 1.5px; color: var(--gold-lt); text-transform: uppercase; margin-top: 4px;">Remaining vs target</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="upcomingPayments" style="margin-bottom: 22px;"></div>
+
+        <!-- Category Breakdown Table -->
+        <h3 class="section-heading">Category Breakdown</h3>
+        <div class="placeholder-card" style="padding: 18px; overflow-x: auto;">
+          <table style="width:100%; border-collapse: collapse; font-family: var(--font-body); font-size: 14px;">
+            <thead>
+              <tr style="background: var(--forest); color: var(--paper);">
+                <th style="padding: 10px; text-align: left; font-family: var(--font-marc); letter-spacing: 1px; font-size: 12px;">CATEGORY</th>
+                <th style="padding: 10px; text-align: right; font-family: var(--font-marc); letter-spacing: 1px; font-size: 12px;">TARGET</th>
+                <th style="padding: 10px; text-align: right; font-family: var(--font-marc); letter-spacing: 1px; font-size: 12px;">ACTUAL</th>
+                <th style="padding: 10px; text-align: right; font-family: var(--font-marc); letter-spacing: 1px; font-size: 12px;">PAID</th>
+                <th style="padding: 10px; text-align: left; font-family: var(--font-marc); letter-spacing: 1px; font-size: 12px;">STATUS</th>
+              </tr>
+            </thead>
+            <tbody id="budget-table-body" style="color: var(--ink);"></tbody>
+          </table>
+        </div>
+
+        <!-- Interactive Cards for Each Category (with Qty × Unit Cost calculator + Line Items) -->
+        <h3 class="section-heading">💳 Interactive Category Trackers &amp; Quantity Calculators</h3>
+        <p style="font-family: var(--font-serif); font-style: italic; color: var(--muted); font-size: 14px; margin-bottom: 14px;">
+          Use the <strong>Quantity × Unit Price</strong> calculator on any card (great for Mithai Boxes, Lifafas, Home Good Gifts, Train/Plane tickets, or Reception plates) or type your total directly.
+        </p>
+        <div id="payment-tracker-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 16px; margin-bottom: 24px;"></div>
+      </section>
+
+      <!-- 10. INVITES & GUEST APP PORTAL HANDOFF -->
+      <section class="panel" id="tab-invites" data-roles="owner">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">💌 Video Invite, Smart RSVP &amp; Guest Portal Links</h2>
+            <p class="panel-sub">Share the Video Invitation + Smart RSVP link first — once guests RSVP, they are automatically given the link to the Guest App Portal.</p>
+          </div>
+        </div>
+        <div class="invite-grid" style="margin-bottom: 24px;">
+          <a class="invite-card featured" href="../" target="_blank" rel="noopener">
+            <div class="invite-title">🎬 Video Invite + Smart RSVP <span class="badge-new">STEP 1 · SEND TO GUESTS</span></div>
+            <div class="invite-desc">
+              1. Plays your <strong>Video Invitation</strong> (with portrait toggle).<br/>
+              2. Shows Vijan Mahal (Jabalpur) &amp; Faridabad Reception schedule.<br/>
+              3. Smart RSVP asks <strong>Groom vs Bride Side</strong> → <strong>Family vs Friends</strong> → auto-branches into <strong>Train (Thu Jan 21)</strong> vs <strong>Flight &amp; Airport Cab Follow-Up</strong>.<br/>
+              4. On submit, unlocks the <strong>Guest App Portal</strong>!
+            </div>
+            <div class="invite-status">✅ Ready · Click to open &amp; test the full flow</div>
+          </a>
+          <a class="invite-card" href="index.html?role=viewer" target="_blank" rel="noopener">
+            <div class="invite-title">🎉 Guest App Portal <span class="badge-new" style="background: var(--marigold); color: #2a1218;">STEP 2 · POST-RSVP</span></div>
+            <div class="invite-desc">
+              The live Guest-only view (<code>?role=viewer</code>) that guests enter after RSVPing. Shows the full Event Schedule, Dress Codes, Vijan Mahal &amp; Om Sweets Google Maps, Wishes Wall, Shared Photo Album, and Live Stream.
+            </div>
+            <div class="invite-status">✅ Auto-unlocked via <code>?role=viewer</code> URL — guests never need a passcode.</div>
+          </a>
+          <a class="invite-card" href="../data/invites/printable/index.html" target="_blank" rel="noopener">
+            <div class="invite-title">🖨️ Printable 5×7 Invite Card</div>
+            <div class="invite-desc">Physical/PDF 5×7 card updated with the complete Jabalpur (Vijan Mahal) &amp; Faridabad Reception schedule. Print via Ctrl+P.</div>
+            <div class="invite-status">✅ Updated for India</div>
+          </a>
+        </div>
+
+        <!-- Built-in Shareable Links & Table QR Code Generator -->
+        <div class="manager-form-card">
+          <h3>📱 Shareable Links &amp; Printable QR Codes (Vijan Mahal &amp; Om Sweets)</h3>
+          <p class="form-sub">Set your live hosted URLs below to generate 1-click copy links and scannable QR codes for your wedding tables &amp; WhatsApp broadcasts.</p>
+          <div class="form-grid">
+            <div>
+              <label class="field-label">1. Video Invite + Smart RSVP URL</label>
+              <input type="text" id="qrRsvpUrlInput" value="https://mitali-animesh-wedding.netlify.app" oninput="updateQrCards()" class="field-input" />
+            </div>
+            <div>
+              <label class="field-label">2. Guest App Portal URL (Post-RSVP &amp; Photo Upload)</label>
+              <input type="text" id="qrGuestAppUrlInput" value="https://mitali-animesh-wedding.netlify.app/planner/?role=viewer" oninput="updateQrCards()" class="field-input" />
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 14px;">
+            <div style="background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px; text-align: center;">
+              <div style="font-family: var(--font-marc); font-size: 11px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--forest); margin-bottom: 8px;">🎬 Step 1: Video Invite + RSVP QR</div>
+              <img id="qrImgRsvp" src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=https%3A%2F%2Fmitali-animesh-wedding.netlify.app" alt="RSVP QR Code" style="width: 140px; height: 140px; border-radius: 10px; border: 1px solid var(--line); padding: 6px; background: #fff;" />
+              <div style="margin-top: 10px;">
+                <button type="button" class="btn-ghost" onclick="navigator.clipboard.writeText(document.getElementById('qrRsvpUrlInput').value).then(()=>alert('Copied Video Invite + RSVP link!'))">📋 Copy Invite Link</button>
+              </div>
+            </div>
+            <div style="background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px; text-align: center;">
+              <div style="font-family: var(--font-marc); font-size: 11px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--forest); margin-bottom: 8px;">🎉 Step 2: Guest App &amp; Photo Upload QR</div>
+              <img id="qrImgGuestApp" src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=https%3A%2F%2Fmitali-animesh-wedding.netlify.app%2Fplanner%2F%3Frole%3Dviewer" alt="Guest App QR Code" style="width: 140px; height: 140px; border-radius: 10px; border: 1px solid var(--line); padding: 6px; background: #fff;" />
+              <div style="margin-top: 10px;">
+                <button type="button" class="btn-ghost" onclick="navigator.clipboard.writeText(document.getElementById('qrGuestAppUrlInput').value).then(()=>alert('Copied Guest App Portal link!'))">📋 Copy Guest App Link</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 11. COMMUNICATIONS TEMPLATES MANAGER (Editable Templates + One-Click Copy for WhatsApp) -->
+      <section class="panel" id="tab-comms" data-roles="owner">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">📧 WhatsApp &amp; Email Templates Manager</h2>
+            <p class="panel-sub">Create, edit, and copy ready-to-send messages for your Train Group, Flight Friends, and Faridabad Reception guests.</p>
+          </div>
+          <button class="btn-primary-action" onclick="toggleDrawer('commsAddDrawer')">➕ New Message Template</button>
+        </div>
+
+        <div id="commsAddDrawer" class="manager-form-card hidden">
+          <h3>➕ Create or Edit Message Template</h3>
+          <form onsubmit="saveCommsTemplate(event)">
+            <input type="hidden" id="cmId" />
+            <div class="form-grid">
+              <div>
+                <label class="field-label">Template Title *</label>
+                <input type="text" id="cmTitle" required class="field-input" placeholder="e.g. 🚆 Train Departure Reminder (Thu Jan 21)" />
+              </div>
+              <div>
+                <label class="field-label">Audience</label>
+                <input type="text" id="cmAudience" class="field-input" placeholder="e.g. Groom Side Train Travelers" />
+              </div>
+            </div>
+            <div style="margin-bottom: 12px;">
+              <label class="field-label">Message Body *</label>
+              <textarea id="cmBody" rows="4" required class="field-input" placeholder="Type the WhatsApp / Email message template…"></textarea>
+            </div>
+            <div style="display: flex; gap: 10px;">
+              <button type="submit" class="btn-primary-action">💾 Save Template</button>
+              <button type="button" class="btn-ghost" onclick="toggleDrawer('commsAddDrawer')">Cancel</button>
+            </div>
+          </form>
+        </div>
+
+        <div id="comms-dynamic-grid" class="vendor-grid"></div>
+      </section>
+
+      <!-- 12. IDEAS & GROOM SHOPPING BOARD (Interactive Board) -->
+      <section class="panel" id="tab-ideas" data-roles="owner">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">💡 Ideas, Outfits &amp; Return Gifts Board</h2>
+            <p class="panel-sub">Save outfit ideas for Groom Shopping, Sangeet song picks, Mithai Box / Home Good gift links, and inspiration photos.</p>
+          </div>
+          <button class="btn-primary-action" onclick="toggleDrawer('ideaAddDrawer')">➕ Add Idea / Outfit / Gift</button>
+        </div>
+
+        <div id="ideaAddDrawer" class="manager-form-card hidden">
+          <h3>➕ Add to Ideas &amp; Shopping Board</h3>
+          <form onsubmit="saveIdeaCard(event)">
+            <div class="form-grid">
+              <div>
+                <label class="field-label">Title *</label>
+                <input type="text" id="idTitle" required class="field-input" placeholder="e.g. Ivory Sherwani / Brass Diya Gift Set" />
+              </div>
+              <div>
+                <label class="field-label">Category</label>
+                <select id="idCat" class="field-input">
+                  <option value="🤵 Groom Wedding Shopping">🤵 Groom Wedding Shopping</option>
+                  <option value="👰 Bridal Outfits">👰 Bridal Outfits</option>
+                  <option value="🍬 Mithai Box Idea">🍬 Mithai Box Idea</option>
+                  <option value="🎁 Home Good Return Gift">🎁 Home Good Return Gift</option>
+                  <option value="💃 Sangeet Song / Dance">💃 Sangeet Song / Dance</option>
+                  <option value="🌸 Decor & Entry">🌸 Decor &amp; Entry</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label">Link / Store / Reference URL</label>
+                <input type="text" id="idLink" class="field-input" placeholder="https://... or store name" />
+              </div>
+              <div>
+                <label class="field-label">Optional Image URL</label>
+                <input type="text" id="idImg" class="field-input" placeholder="https://..." />
+              </div>
+            </div>
+            <div style="margin-bottom: 12px;">
+              <label class="field-label">Notes</label>
+              <input type="text" id="idNotes" class="field-input" placeholder="Color, price estimate, which function…" />
+            </div>
+            <div style="display: flex; gap: 10px;">
+              <button type="submit" class="btn-primary-action">➕ Save to Board</button>
+              <button type="button" class="btn-ghost" onclick="toggleDrawer('ideaAddDrawer')">Cancel</button>
+            </div>
+          </form>
+        </div>
+
+        <div id="ideas-dynamic-grid" class="vendor-grid"></div>
+      </section>
+
+      <!-- 13. WISHES -->
+      <section class="panel" id="tab-wishes" data-roles="owner,viewer">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">🌸 Wishes Wall</h2>
+            <p class="panel-sub">Love, blessings, and memories for the couple.</p>
+          </div>
+        </div>
+
+        <div class="manager-form-card">
+          <h3>✨ Leave a wish for the couple</h3>
+          <p class="form-sub">Whether you're joining us in Jabalpur, Faridabad, or cheering from afar — send a blessing or memory!</p>
+          <form id="wishForm" onsubmit="submitWish(event)" style="display: flex; flex-direction: column; gap: 10px;">
+            <input id="wishName" type="text" required placeholder="Your name" maxlength="60" class="field-input">
+            <textarea id="wishText" required rows="3" placeholder="Send love, blessings, or a memory…" maxlength="500" class="field-input"></textarea>
+            <div id="wishError" style="display: none; color: #a93226; font-size: 13px;"></div>
+            <div id="wishSuccess" style="display: none; color: #16a765; font-size: 14px; font-family: var(--font-serif); font-style: italic;">🌸 Thank you! Your wish has been added.</div>
+            <button type="submit" id="wishSubmitBtn" class="btn-primary-action" style="align-self: flex-start;">Send Wish</button>
+          </form>
+        </div>
+
+        <div class="stats" style="margin-bottom: 22px;">
+          <div class="stat"><div class="stat-num" id="wishes-count">–</div><div class="stat-label">🌸 Total wishes</div></div>
+          <div class="stat" data-roles="owner"><div class="stat-num" id="wishes-declined">–</div><div class="stat-label">From declined RSVPs</div></div>
+          <div class="stat" data-roles="owner"><div class="stat-num" id="wishes-guests">–</div><div class="stat-label">From guests (via form)</div></div>
+        </div>
+
+        <div id="wishes-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px;"></div>
+      </section>
+
+      <!-- 14. PHOTOS -->
+      <section class="panel" id="tab-photos" data-roles="owner,viewer">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">📸 Shared Photo Album</h2>
+            <p class="panel-sub">Share your favorite moments from the train ride, Vijan Mahal, and Faridabad Reception 💛</p>
+          </div>
+        </div>
+
+        <div class="manager-form-card">
+          <h3>📷 Add a photo</h3>
+          <p class="form-sub">Pictures from the events, candid moments, dance floor chaos — send them all!</p>
+          <form id="photoForm" onsubmit="uploadPhoto(event)" style="display: flex; flex-direction: column; gap: 10px;">
+            <input id="photoName" type="text" required placeholder="Your name (so we know who to thank!)" maxlength="60" class="field-input">
+
+            <!-- TWO ways to add a photo: live camera OR pick from device -->
+            <input id="photoFile"    type="file" accept="image/*" required style="display: none;">
+            <input id="photoFileCam" type="file" accept="image/*" capture="environment" style="display: none;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+              <button type="button" class="btn-primary-action" onclick="document.getElementById('photoFileCam').click()">📸 Take Photo</button>
+              <button type="button" class="btn-ghost" onclick="document.getElementById('photoFile').click()" style="border: 1px solid var(--line-strong); padding: 10px;">🖼️ Choose from Device</button>
+            </div>
+            <div id="photoFileName" style="font-size: 12.5px; color: var(--muted); text-align: center; min-height: 18px;">No file chosen yet</div>
+
+            <div id="photoError" style="display: none; color: #a93226; font-size: 13px;"></div>
+            <div id="photoSuccess" style="display: none; color: #16a765; font-size: 14px; font-family: var(--font-serif); font-style: italic;">📸 Uploaded! Thank you!</div>
+            <button type="submit" id="photoSubmitBtn" class="btn-primary-action" style="align-self: flex-start;">Upload Photo</button>
+          </form>
+        </div>
+
+        <div class="stats" style="margin-bottom: 22px;">
+          <div class="stat"><div class="stat-num" id="photos-count">–</div><div class="stat-label">📸 Photos shared</div></div>
+        </div>
+
+        <div id="photos-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px;"></div>
+      </section>
+
+      <!-- WHO'S ATTENDING — guest-only roster split by event + family/friends -->
+      <section class="panel" id="tab-attending" data-roles="viewer">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">✈️ Who's Attending</h2>
+            <p class="panel-sub">Fellow guests confirmed for the wedding and reception, with their arrival details so you can coordinate.</p>
+          </div>
+        </div>
+        <div id="guestAttendingList"></div>
+      </section>
+
+      <!-- ===========================================================
+           14b. GUEST GUIDE & FAQ — static knowledge base so friends &
+           family don't have to WhatsApp the couple for every basic ask.
+           Visible to viewer + owner (owner sees it for QA).
+           =========================================================== -->
+      <section class="panel" id="tab-guide" data-roles="owner,viewer">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">📖 Guest Guide &amp; FAQ</h2>
+            <p class="panel-sub">Everything you need to know before you arrive — dress codes, ceremony meanings, directions, and the little details that make a Hindu wedding what it is. Tap any section to expand.</p>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 14px;">
+
+          <!-- 1. DRESS CODE -->
+          <details class="guide-card" open>
+            <summary><span class="guide-ico">🎨</span><span class="guide-head">Dress Code · Event by Event</span><span class="guide-caret">▾</span></summary>
+            <div class="guide-body">
+              <p class="guide-lead">Jabalpur in late January is <strong>cool (8–22 °C)</strong>. A light shawl or stole during early-morning or evening events is a very good idea.</p>
+              <div class="guide-grid">
+                <div class="guide-tile" style="border-left: 4px solid #C8A415;">
+                  <div class="guide-tile-head">Fri Jan 22 · 11 AM — Welcome &amp; Mehndi</div>
+                  <div class="guide-tile-body">Light, festive, sit-cross-legged-friendly. Bright colours — yellow, orange, pink, parrot green. Ladies: cotton salwar / kurta. Men: kurta-pyjama.</div>
+                </div>
+                <div class="guide-tile" style="border-left: 4px solid #8E3A6B;">
+                  <div class="guide-tile-head">Fri Jan 22 · 7 PM — Sangeet &amp; Engagement</div>
+                  <div class="guide-tile-body">Dress to <em>dance</em>. Ladies: shimmer saris, Indo-western gowns, lehengas. Men: sherwani, bandhgala, or a kurta with jacket.</div>
+                </div>
+                <div class="guide-tile" style="border-left: 4px solid #F2B600;">
+                  <div class="guide-tile-head">Sat Jan 23 · 11 AM — Haldi</div>
+                  <div class="guide-tile-body"><strong>Yellow theme.</strong> Wear something you don't mind getting turmeric-stained — simple cotton kurta / salwar is perfect. Many change clothes after.</div>
+                </div>
+                <div class="guide-tile" style="border-left: 4px solid #B23A48;">
+                  <div class="guide-tile-head">Sat Jan 23 · 6 PM — Baraat &amp; Shaadi</div>
+                  <div class="guide-tile-body"><strong>The main event — dress to the nines.</strong> Ladies: lehenga, heavy sari, anarkali. Men: sherwani, bandhgala, Nehru jacket + kurta. Groom's side: comfortable shoes (lots of dancing in the Baraat).</div>
+                </div>
+                <div class="guide-tile" style="border-left: 4px solid #2C5F2D;">
+                  <div class="guide-tile-head">Sun Jan 24 · 5–7 AM — Saat Pheras &amp; Vidaai</div>
+                  <div class="guide-tile-body">Morning formals, <strong>warm layers</strong>. Ladies: simple sari or suit. Men: kurta-pyjama with a shawl. Expect single-digit temperatures outdoors.</div>
+                </div>
+                <div class="guide-tile" style="border-left: 4px solid #4A3B8E;">
+                  <div class="guide-tile-head">Mon Jan 25 · 7 PM — Reception, Faridabad</div>
+                  <div class="guide-tile-body">Cocktail / formal. Indo-western, formal gowns, suits, sherwani with trousers. Slightly more polished than Sangeet.</div>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <!-- 2. WHAT EACH CEREMONY MEANS -->
+          <details class="guide-card">
+            <summary><span class="guide-ico">📿</span><span class="guide-head">What Each Ceremony Means</span><span class="guide-caret">▾</span></summary>
+            <div class="guide-body">
+              <p class="guide-lead">A quick explainer, especially for friends joining their first Hindu wedding.</p>
+              <ul class="guide-list">
+                <li><strong>Mehndi (Henna):</strong> Ladies get intricate henna on hands and feet — a symbol of love, beauty, and good fortune. The deeper the stain, the stronger the partner's love (so the legend goes). Lasts 1–2 weeks.</li>
+                <li><strong>Sangeet (Song):</strong> Both families celebrate with music, choreographed performances, and dancing. Expect friends and siblings to do rehearsed numbers — join in, they'll love it.</li>
+                <li><strong>Engagement / Roka:</strong> The formal exchange of rings and blessings between the two families. Often combined with Sangeet.</li>
+                <li><strong>Haldi:</strong> Turmeric paste is applied by relatives to the bride and groom (separately) for radiant skin and to ward off the evil eye. It gets messy — that's the point. Expect to be smeared too!</li>
+                <li><strong>Baraat:</strong> The groom's procession to the venue — often on a decorated horse, with dhol, firecrackers, and the groom's side dancing all the way. The bride's side waits at the venue to welcome.</li>
+                <li><strong>Shaadi / Pheras (Mandap):</strong> The actual wedding ceremony, performed under a canopy around a sacred fire. The couple takes <strong>seven vows (Saat Pheras)</strong>, circling the fire once per vow. The marriage is binding after the seventh.</li>
+                <li><strong>Vidaai:</strong> The emotional farewell — the bride leaves her parents' home with the groom's family. Rice is tossed over her head as a blessing. Bring tissues.</li>
+                <li><strong>Reception:</strong> A post-wedding celebration at the groom's city where the couple greets all guests formally. Usually sit-down dinner, cake, cocktails.</li>
+              </ul>
+            </div>
+          </details>
+
+          <!-- 3. GETTING TO VIJAN MAHAL -->
+          <details class="guide-card">
+            <summary><span class="guide-ico">🚕</span><span class="guide-head">Getting to Vijan Mahal, Jabalpur</span><span class="guide-caret">▾</span></summary>
+            <div class="guide-body">
+              <p class="guide-lead"><strong>Address:</strong> Mandla–Jabalpur Road (NH30), Tilhari, Jabalpur, Madhya Pradesh 482020.</p>
+              <ul class="guide-list">
+                <li><strong>From Jabalpur Airport (JLR):</strong> ~18 km · ~30 min by cab. Pre-paid taxis are available at the terminal. Tell the driver <em>"Vijan Mahal, Tilhari"</em>. ₹600–₹800 is a fair range.</li>
+                <li><strong>From Jabalpur Railway Station (JBP):</strong> ~13 km · ~25 min. Auto-rickshaw, Ola, and Uber all work. ₹250–₹400 range.</li>
+                <li><strong>Family Train Group (Groom side, from Faridabad):</strong> Overnight train departs Thu Jan 21 evening, arrives Jabalpur Station <strong>Fri Jan 22 · 7 AM</strong>. A chartered bus will be waiting at the station to bring the whole group directly to Vijan Mahal. Rooms open for check-in at <strong>12 PM</strong> — breakfast, lounge, and lawns are open from arrival so you can freshen up and relax until then.</li>
+                <li><strong>Driving yourself:</strong> Vijan Mahal has ample parking on-site. The entrance is on NH30, about 2 km past the Tilhari junction coming from Jabalpur city.</li>
+              </ul>
+              <p class="guide-note">📍 <a href="https://maps.google.com/?q=Vijan+Mahal+Tilhari+Jabalpur" target="_blank" rel="noopener" style="color: var(--forest); font-weight: 700;">Open in Google Maps →</a></p>
+            </div>
+          </details>
+
+          <!-- 4. VIJAN MAHAL ESSENTIALS -->
+          <details class="guide-card">
+            <summary><span class="guide-ico">🏨</span><span class="guide-head">Vijan Mahal · Stay Essentials</span><span class="guide-caret">▾</span></summary>
+            <div class="guide-body">
+              <ul class="guide-list">
+                <li><strong>Check-in:</strong> Fri Jan 22 from <strong>12 PM</strong>. On-site rooms are reserved for all out-of-town guests — your room number will appear in your <em>Guest Guide</em> on the "Home" tab once assigned.</li>
+                <li><strong>Check-out:</strong> Sun Jan 24, by <strong>11 AM</strong> (after Vidaai &amp; brunch).</li>
+                <li><strong>Meals included:</strong> Breakfast, lunch, high-tea, and dinner for all three days of your stay. Pure vegetarian throughout, as per tradition.</li>
+                <li><strong>Wi-Fi:</strong> Complimentary across the property. Ask reception for the daily password.</li>
+                <li><strong>Laundry:</strong> Available on-site · next-day turnaround. Ask the concierge.</li>
+                <li><strong>Rooms:</strong> All have hot water, room heater, extra blankets, hair-dryer. Request anything extra at reception — they'll sort it.</li>
+                <li><strong>On-site:</strong> Lawns, open-air mandap, banquet halls, and a tea/coffee counter running most of the day.</li>
+              </ul>
+            </div>
+          </details>
+
+          <!-- 5. COMMON QUESTIONS -->
+          <details class="guide-card">
+            <summary><span class="guide-ico">❓</span><span class="guide-head">Common Questions</span><span class="guide-caret">▾</span></summary>
+            <div class="guide-body">
+              <ul class="guide-list">
+                <li><strong>Can I bring a +1 / spouse?</strong> Yes — please mention them in your RSVP so we allocate the right room. Last-minute additions, WhatsApp us directly.</li>
+                <li><strong>Are kids welcome?</strong> Absolutely. Vijan Mahal has large lawns and plenty of space. Please add them to the "kids" count in your RSVP.</li>
+                <li><strong>Dietary preferences / allergies?</strong> Menu is pure vegetarian throughout. If you have specific needs — Jain, allergies, strictly vegan — WhatsApp the couple and we'll arrange it.</li>
+                <li><strong>What about gifts?</strong> Your presence is the real gift. If you insist, <em>shagun</em> (a cash envelope) is customary and typically handed over at the Reception.</li>
+                <li><strong>Photography:</strong> Professional photo &amp; video team on-site at every event. You're welcome to click too — share your favourites via the <em>📸 Shared Photo Album</em> tab of this app.</li>
+                <li><strong>Alcohol:</strong> Served at Sangeet &amp; Reception. Not at the traditional ceremonies (Haldi, Pheras) in keeping with the ritual.</li>
+                <li><strong>Phone / data:</strong> Jio, Airtel, and Vi all have strong 4G/5G coverage at Vijan Mahal. International roamers: a local SIM at Jabalpur airport is ~₹400 for 10 days.</li>
+                <li><strong>What if I'm running late?</strong> WhatsApp Animesh or Mitali — we'll loop in the family coordinator to adjust your pickup / arrival.</li>
+              </ul>
+            </div>
+          </details>
+
+          <!-- 6. CONTACT & HELP -->
+          <details class="guide-card">
+            <summary><span class="guide-ico">📞</span><span class="guide-head">Contact &amp; Help</span><span class="guide-caret">▾</span></summary>
+            <div class="guide-body">
+              <p class="guide-lead">For anything the app can't answer — logistics, dietary, last-minute changes.</p>
+              <ul class="guide-list">
+                <li><strong>Animesh (Groom):</strong> WhatsApp preferred · number shared on your invitation.</li>
+                <li><strong>Mitali (Bride):</strong> WhatsApp preferred · number shared on your invitation.</li>
+                <li><strong>Family coordinator:</strong> To be announced closer to the date for on-ground logistics (cab pickups, room issues, menu).</li>
+                <li><strong>Vijan Mahal Reception Desk:</strong> Call directly once you've checked in for anything stay-related.</li>
+              </ul>
+              <p class="guide-note" style="background: var(--peach-mist); border-radius: 10px; padding: 12px 14px; margin-top: 12px;">💛 <strong>We're genuinely excited you're joining us.</strong> Don't hesitate to ask — "silly" questions are the ones we most want to answer so you feel at home.</p>
+            </div>
+          </details>
+
+        </div>
+      </section>
+
+      <!-- 15. LIVE STREAM (Configurable URL inside the app) -->
+      <section class="panel" id="tab-livestream" data-roles="owner,viewer">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">📡 Live Stream</h2>
+            <p class="panel-sub">For friends and family around the world who can't attend in person.</p>
+          </div>
+        </div>
+
+        <div data-roles="owner" class="manager-form-card">
+          <h3>⚙️ Configure Live Stream Link</h3>
+          <p class="form-sub">Paste your YouTube Live, Zoom, or Google Meet link below — guests will immediately see a live Watch button.</p>
+          <form onsubmit="saveLivestreamConfig(event)" style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <input type="text" id="lsUrlInput" class="field-input" placeholder="https://youtube.com/live/..." style="flex: 1; min-width: 240px;" />
+            <input type="text" id="lsNoteInput" class="field-input" placeholder="Stream schedule note (e.g. Live on Sat Jan 23, 6 PM IST)" style="flex: 1; min-width: 240px;" />
+            <button type="submit" class="btn-primary-action">💾 Save Stream Info</button>
+          </form>
+        </div>
+
+        <div id="livestream-display-card" style="background: linear-gradient(135deg, var(--forest-dk), var(--forest)); color: var(--champagne); border-radius: 22px; padding: 54px 24px; text-align: center; box-shadow: var(--shadow-md); border: 1px solid var(--gold);"></div>
+      </section>
+
+      </main>
+    </div>
+
+    <!-- MOBILE BOTTOM NAVIGATION BAR -->
+    <nav class="mobile-bottom-nav">
+      <button type="button" class="mob-nav-btn" onclick="switchTab('home')"><span class="ico">🏠</span><span>Home</span></button>
+      <button type="button" class="mob-nav-btn" onclick="switchTab('events')"><span class="ico">🎊</span><span>Schedule</span></button>
+      <button type="button" class="mob-nav-btn" data-roles="owner" onclick="switchTab('guests')"><span class="ico">👥</span><span>Guests</span></button>
+      <button type="button" class="mob-nav-btn" data-roles="viewer" onclick="switchTab('venue')"><span class="ico">🏛️</span><span>Venues</span></button>
+      <button type="button" class="mob-nav-btn" data-roles="viewer" onclick="switchTab('attending')"><span class="ico">✈️</span><span>Guests</span></button>
+      <button type="button" class="mob-nav-btn" data-roles="viewer" onclick="switchTab('guide')"><span class="ico">📖</span><span>Guide</span></button>
+      <button type="button" class="mob-nav-btn" data-roles="owner" onclick="switchTab('budget')"><span class="ico">💰</span><span>Budget</span></button>
+      <button type="button" class="mob-nav-btn" data-roles="owner,viewer" onclick="switchTab('wishes')"><span class="ico">🌸</span><span>Wishes</span></button>
+      <button type="button" class="mob-nav-btn" onclick="document.body.classList.toggle('nav-open')"><span class="ico">☰</span><span>More</span></button>
+    </nav>
+
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

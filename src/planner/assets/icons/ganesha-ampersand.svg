@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 78" role="img" aria-label="Minimalist Ganesha ampersand">
+  <!-- Renders using currentColor so parent controls the color -->
+  <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+
+    <!-- Small crown/mukut dot on top -->
+    <circle cx="30" cy="3" r="1.8" fill="currentColor" stroke="none"/>
+    <path d="M 30 5 L 30 9"/>
+
+    <!-- Head (rounded arc, open at bottom for face features) -->
+    <path d="M 14 24 Q 14 11 30 11 Q 46 11 46 24"/>
+
+    <!-- Big fan ears on sides -->
+    <path d="M 14 20 Q 4 22 4 34 Q 4 41 13 39"/>
+    <path d="M 46 20 Q 56 22 56 34 Q 56 41 47 39"/>
+
+    <!-- Head sides curving down to jaw -->
+    <path d="M 14 24 Q 14 34 20 40"/>
+    <path d="M 46 24 Q 46 34 40 40"/>
+
+    <!-- Tikka (third-eye dot) on forehead -->
+    <circle cx="30" cy="20" r="1.5" fill="currentColor" stroke="none"/>
+
+    <!-- Eyes -->
+    <circle cx="22" cy="26" r="1" fill="currentColor" stroke="none"/>
+    <circle cx="38" cy="26" r="1" fill="currentColor" stroke="none"/>
+
+    <!-- Trunk — S-curve, the bottom "ampersand" loop -->
+    <path d="M 30 30
+             Q 30 42 24 48
+             Q 17 54 24 62
+             Q 32 68 39 62"/>
+
+    <!-- Small tusks flanking trunk -->
+    <path d="M 25 40 L 22 45"/>
+    <path d="M 35 40 L 38 45"/>
+  </g>
+</svg>
