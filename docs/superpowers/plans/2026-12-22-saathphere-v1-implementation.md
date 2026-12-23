@@ -144,11 +144,15 @@ Repo scaffolded, design doc committed, GitHub pushed. Baseline commit: `2aa69ff`
 - Consumes: Task 3's Supabase anon key; Task 5's ceremony presets.
 - Produces: a client-side wizard that collects all `weddings` row fields except payment columns. On Step 5 "Pay", hands off to Task 7's `createOrder()`.
 
-- [ ] **Step 1:** Write `src/signup/index.html` — 5 steps rendered as a single page with `.step.active` visibility. Step 1: basics (names, dates, phone, email). Step 2: venues (address text inputs + optional Google Maps URL — no API needed for v1). Step 3: ceremonies (preset dropdown pulling from `CEREMONY_PRESETS`, editable table). Step 4: style (theme buttons × 4, slug preview). Step 5: review + Pay button.
-- [ ] **Step 2:** Write `src/signup/wizard.js` with client-side validation (required fields, email regex, phone non-empty, dates in future, slug 3–40 chars `[a-z0-9-]`). Progress saved to `sessionStorage` on each step change.
-- [ ] **Step 3:** On final Pay click, call `createOrder({ ...formData })` (Task 7).
-- [ ] **Step 4: Verify** — walk through all 5 steps manually; confirm sessionStorage persists across refresh; confirm back-button returns to the correct step.
-- [ ] **Step 5: Commit** — `git add src/signup/ && git commit -m "5-step signup wizard (client-side, pre-payment)"`.
+- [x] **Step 1:** Wrote `src/signup/index.html` — 5-step wizard shell with modern aesthetic: Playfair + Inter typography, soft cream→warm gradient, progress-dots bar, step counter, polished inputs (focus rings, native date pickers), ceremony pills, theme cards with swatches + checkmark, slug preview + edit, review table, price card, ToS checkbox. Mobile-first responsive (<480px collapses grid, 420px further single-col).
+- [x] **Step 2:** Wrote `src/signup/wizard.js` — client state + `sessionStorage` persistence (survives refresh), field-level validation (required names, date order, email regex, slug regex), smooth back/next with scroll-to-top, auto-slug from names+year. **Also** added cover-photo upload in Step 4 per Animesh's mid-task request: file picker (native Camera/Library on mobile via `accept="image/*"`), 10 MB client cap, background upload to `saathphere-photos/signup-tmp/*` with status feedback. URL persisted in session state + wedding INSERT payload.
+- [x] **Step 3:** On final "Launch my site" → wizard INSERTs into `public.weddings` with `status='paid'` via anon (Task-6 demo shortcut — migration `004_signup_insert_policy.sql`). Task 7-8 will replace the client INSERT with a server-side Netlify Function behind Razorpay checkout. On success, redirects to `/<slug>/`.
+- [x] **Step 4: Verified end-to-end** — Chrome automated: filled 5 steps as "Arjun & Meera, 10-12 Apr 2027, Leela Palace Delhi, interfaith preset, blush-navy theme, custom slug". Clicked Launch. Redirected to `/wizard-test-…/`. Tab title became "Meera & Arjun — Wedding Invitation". DB row verified then cleaned. Slug collision test (409 handling) + 10 MB upload cap both exercised in code but full user-facing verification deferred to Task 16 smoke.
+- [x] **Step 5: Commit** — `9ffa60a` on branch `v1-implementation`, pushed.
+
+**Added migrations** (beyond plan):
+- `003_cover_photo.sql` — `ALTER TABLE weddings ADD COLUMN cover_photo_url TEXT`
+- `004_signup_insert_policy.sql` — TASK-6 TEST ONLY: anon INSERT on weddings; **must be dropped in Task 8** when server-side insert via webhook ships. Ledger holds the ruling.
 
 ---
 
