@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- **Code freeze on wedding codebase: Jan 15, 2027.** `C:\Users\anime\Desktop\wedding\` is frozen; it must serve Animesh's actual wedding Jan 22–25 untouched. All Saathphere work happens in `C:\Users\anime\Desktop\saathphere\` only.
+- **Realistic build pause Jan 21–28** because Animesh will be at his own wedding (not a code risk — the two apps are 100% independent). All Saathphere work still happens in `C:\Users\anime\Desktop\saathphere\` only; `C:\Users\anime\Desktop\wedding\` is a separate Netlify project + separate Supabase + different codebase.
 - **Single Pro tier only in v1:** `₹2,999` (display `~$35` for non-India IPs, billed in INR).
 - **Razorpay stays in TEST mode** until brother's Pvt Ltd is registered (Feb 2027). Tasks requiring live keys are tagged `[FEB-BLOCKED]` and sequenced accordingly.
 - **No unit tests in v1** (per spec Section 13). Each task ends with a **manual verification step** instead — a shell command, a curl, or a browser-click sequence with expected result.
@@ -374,7 +374,7 @@ Repo scaffolded, design doc committed, GitHub pushed. Baseline commit: `2aa69ff`
 
 ---
 
-## Task 17: Freeze prep + handover to wedding mode
+## Task 17: Pre-wedding snapshot
 
 **Files:**
 - Modify: `README.md` (status + current commit hash)
@@ -382,11 +382,11 @@ Repo scaffolded, design doc committed, GitHub pushed. Baseline commit: `2aa69ff`
 **Interfaces:** none.
 
 - [ ] **Step 1:** Update `README.md` with current commit hash, feature inventory, and "next steps post-wedding" section.
-- [ ] **Step 2:** Tag the commit as `v1-pre-launch`.
+- [ ] **Step 2:** Tag the commit as `v1-pre-wedding`.
 - [ ] **Step 3: Verify** — `git log --oneline` shows the tag; `README.md` reflects reality.
-- [ ] **Step 4: Commit + push tag** — `git add README.md && git commit -m "v1 pre-launch snapshot" && git tag -a v1-pre-launch -m "Pre-wedding freeze snapshot" && git push origin main --tags`.
+- [ ] **Step 4: Commit + push tag** — `git add README.md && git commit -m "v1 pre-wedding snapshot" && git tag -a v1-pre-wedding -m "Snapshot before Animesh's wedding Jan 22-25" && git push origin main --tags`.
 
-**🚦 JAN 15 HARD FREEZE: no touches to `saathphere/` or `wedding/` until Feb 10.**
+**📅 Jan 21–28: build pause** while Animesh is at his wedding + immediate recovery. Nothing in `saathphere/` can affect the live wedding app — they're independent.
 
 ---
 
@@ -429,6 +429,28 @@ Tasks below **require** brother's Pvt Ltd to be registered. Do not start before 
 
 ---
 
+## Task 21: Wedding archive & takedown (post-wedding keepsake)
+
+**Files:**
+- Create: `C:\Users\anime\Desktop\wedding-archive-2027\` — a durable local keepsake folder.
+- No changes inside `saathphere/`.
+
+**Interfaces:** none (operational).
+
+Preserve Animesh + Mitali's wedding site as a personal memento and free up the Netlify slot. Does not touch `saathphere/`.
+
+- [ ] **Step 1: Export Supabase data snapshot.** Open the frozen `mihauijfzmvasqwhmdmm` project → SQL editor → `COPY (SELECT * FROM rsvps) TO STDOUT WITH CSV HEADER;` and same for `wishes`, `photos` metadata. Save all three as CSVs under `wedding-archive-2027/data/`.
+- [ ] **Step 2: Download the Supabase Storage photos bucket.** Via the Supabase Storage dashboard → bulk download `wedding-photos/` → unzip to `wedding-archive-2027/photos/`.
+- [ ] **Step 3: Full-site static snapshot.** Run `wget --mirror --convert-links --page-requisites --no-parent https://mitali-animesh-wedding.netlify.app/` from `wedding-archive-2027/`. Produces a browsable offline copy that works without the Supabase backend.
+- [ ] **Step 4: Save a PDF keepsake.** Print the invite page + RSVP results summary to PDF; save as `wedding-archive-2027/invite-and-stats.pdf`.
+- [ ] **Step 5: Code snapshot.** Copy `C:\Users\anime\Desktop\wedding\` → `wedding-archive-2027/code/` as a frozen source archive.
+- [ ] **Step 6: Netlify takedown (optional, owner's call).** When ready, in Netlify dashboard → `mitali-animesh-wedding` project → Settings → Danger zone → Archive or Delete. URL stops resolving.
+- [ ] **Step 7: Supabase pause/delete (optional).** Pause the project (free) or delete (permanent). Pausing keeps data recoverable for 90 days.
+- [ ] **Step 8: Verify** — open `wedding-archive-2027/index.html` locally → confirms the site renders offline from the mirror. Open a sample photo + CSV → confirms the data is readable.
+- [ ] **Step 9: Commit** — no code commit needed; add a single note to `docs/ops/wedding-archive.md` in the Saathphere repo recording the archive date + location.
+
+---
+
 ---
 
 # Dependency Graph (summary)
@@ -453,6 +475,10 @@ Task 3  ─▶ Task 12 ─▶ Task 13 ─▶ Task 14 ─▶ Task 15 ─▶ Task 
                                                                   │
                                                                   ▼
                                                    [ Mid-March public launch ]
+                                                                  ·
+                                                                  ·  (independent of Saathphere, anytime)
+                                                                  ▼
+                                                   Task 21: Wedding archive & takedown
 ```
 
 ---
@@ -463,13 +489,13 @@ Task 3  ─▶ Task 12 ─▶ Task 13 ─▶ Task 14 ─▶ Task 15 ─▶ Task 
 |------|-------|-------------|
 | **Week 1** (Dec 22–29) | 1–5 | Multi-tenant shell: config loads by slug, themes + presets work, test wedding renders at `/testcouple-2027/` |
 | **Week 2** (Dec 30–Jan 5) | 6–10 | Signup wizard + Razorpay test-mode payment + email OTP login + confirmation emails |
-| **Week 3** (Jan 6–14) | 11–17 | Printable PDF + landing page + waitlist + legal pages + smoke test + freeze snapshot |
-| **🚦 Jan 15** | — | HARD FREEZE until Feb 10 |
-| **Jan 22–25** | — | Animesh + Mitali's wedding runs on frozen `wedding/` codebase |
+| **Week 3** (Jan 6–20) | 11–17 | Printable PDF + landing page + waitlist + legal pages + smoke test + pre-wedding snapshot |
+| **📅 Jan 21–28** | — | Wedding + immediate recovery — no coding (independent apps, nothing shared, nothing to risk) |
 | **Phase 2** (Feb 10–25) | 18 | Razorpay live mode + International Payments (requires Pvt Ltd) |
 | **Phase 3** (Feb 25–Mar 5) | 19 | Soft launch to 5 friends; apply quick-fix patches |
 | **Phase 4** (Mar 5–15) | 20 | Public launch kit → Reddit + Instagram + first organic signups |
+| **Post-wedding** (anytime) | 21 | Archive wedding site/data as keepsake + take down live Netlify project |
 
 ---
 
-*End of implementation plan. 20 tasks, ~3 weeks of part-time build + ~5 weeks of post-wedding operational runway. Approval opens the executor path.*
+*End of implementation plan. 21 tasks: ~3 weeks of part-time build + ~5 weeks of post-wedding operational runway + a lightweight archive step that can happen any time after Jan 25. Approval opens the executor path.*
