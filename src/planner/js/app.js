@@ -513,6 +513,11 @@ function instantSwitchRoleView(targetRole) {
 
 async function tryUnlockPasscode(input) {
   const h = await sha256(input.trim());
+  // Per-wedding owner passcode set at signup (takes precedence so owners
+  // never accidentally step on an inherited hash collision).
+  if (window.saathphereConfig && window.saathphereConfig.passcodeHash) {
+    if (h === window.saathphereConfig.passcodeHash) return 'owner';
+  }
   for (const [role, hash] of Object.entries(PASSCODE_HASHES)) {
     if (h === hash) return role;
   }

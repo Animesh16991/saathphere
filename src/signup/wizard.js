@@ -346,6 +346,21 @@
   function escapeHtml(s) { return String(s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
 
   // --------------------------------------------------- FINISH — write to DB
+  function randomPasscode() {
+    // 8 chars, lowercase + digits, no ambiguous (0/o/l/1) — easy to dictate on phone
+    var pool = 'abcdefghjkmnpqrstuvwxyz23456789';
+    var out = '';
+    var arr = new Uint32Array(8);
+    (window.crypto || window.msCrypto).getRandomValues(arr);
+    for (var i = 0; i < 8; i++) out += pool[arr[i] % pool.length];
+    return out;
+  }
+  async function sha256(str) {
+    var buf = new TextEncoder().encode(str);
+    var hash = await crypto.subtle.digest('SHA-256', buf);
+    return Array.from(new Uint8Array(hash)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+  }
+
   window.wizardFinish = async function () {
     collectStep(currentStep);
     var err = validateStep(5);
@@ -354,6 +369,12 @@
     var btn = document.getElementById('payBtn');
     btn.disabled = true;
     btn.textContent = 'Creating your site…';
+
+    // Generate owner passcode + hash. Owner uses this to log into the planner
+    // until Task 9 ships email OTP. Hash goes to DB; plaintext goes to the
+    // success screen for the owner to copy.
+    var passcode = randomPasscode();
+    var passcodeHash = await sha256(passcode);
 
     // Build the insert payload matching the weddings schema. Status='paid' is
     // the Task-6 TEST shortcut; Task 7-8 moves this to draft + Razorpay flow.
@@ -381,6 +402,7 @@
       ceremony_preset:          state.ceremonyPreset,
       contacts_json:            contacts,
       cover_photo_url:          state.coverPhotoUrl || null,
+      passcode_hash:            passcodeHash,
       status:                   'paid',    // Task-6 shortcut; Task 8 webhook will own this
       paid_at:                  new Date().toISOString()
     };
@@ -411,14 +433,76 @@
       var rows = await res.json();
       var created = Array.isArray(rows) && rows[0] ? rows[0] : null;
       sessionStorage.removeItem(STORAGE_KEY);
-      // Redirect to the new wedding — invite page
-      window.location.href = '/' + (created && created.slug ? created.slug : slug) + '/';
+      // Show the success screen instead of auto-redirecting — gives the
+      // owner a copy of their invite link + planner link + passcode in
+      // one place. Auto-redirect had them landing on the guest invite
+      // with no way back to the planner.
+      showSuccess(created && created.slug ? created.slug : slug, passcode);
     } catch (e) {
       btn.disabled = false;
       btn.textContent = 'Launch my site →';
       showErr('Something went wrong on our end. Please try again. (' + (e && e.message || e) + ')');
     }
   };
+
+  // --------------------------------------------- post-signup success screen
+  function showSuccess(slug, passcode) {
+    var inviteUrl  = window.location.origin + '/' + slug + '/';
+    var plannerUrl = window.location.origin + '/' + slug + '/planner/';
+    var el = document.getElementById('success');
+    el.innerHTML = ''
+      + '<div style="text-align:center;margin-bottom:22px;">'
+      +   '<div style="font-size:48px;line-height:1;margin-bottom:10px;">🎉</div>'
+      +   '<h1 class="step-title">Your wedding site is live</h1>'
+      +   '<p class="step-sub" style="margin-bottom:0;">Save these three things — you\'ll need them.</p>'
+      + '</div>'
+      + '<div class="success-row">'
+      +   '<div class="success-label">💌 Invite link — share with guests on WhatsApp</div>'
+      +   '<div class="success-value">'
+      +     '<code>' + escapeHtml(inviteUrl) + '</code>'
+      +     '<button class="chip" data-copy="' + escapeHtml(inviteUrl) + '">Copy</button>'
+      +     '<a class="chip chip-primary" href="' + escapeHtml(inviteUrl) + '" target="_blank">Open ↗</a>'
+      +   '</div>'
+      + '</div>'
+      + '<div class="success-row">'
+      +   '<div class="success-label">🎛️ Owner dashboard — this is your planner</div>'
+      +   '<div class="success-value">'
+      +     '<code>' + escapeHtml(plannerUrl) + '</code>'
+      +     '<button class="chip" data-copy="' + escapeHtml(plannerUrl) + '">Copy</button>'
+      +     '<a class="chip chip-primary" href="' + escapeHtml(plannerUrl) + '" target="_blank">Open ↗</a>'
+      +   '</div>'
+      + '</div>'
+      + '<div class="success-row">'
+      +   '<div class="success-label">🔑 Your login passcode — save this NOW</div>'
+      +   '<div class="success-value">'
+      +     '<code class="passcode-code">' + escapeHtml(passcode) + '</code>'
+      +     '<button class="chip" data-copy="' + escapeHtml(passcode) + '">Copy</button>'
+      +   '</div>'
+      +   '<div class="field-sub" style="margin-top:6px;color:var(--danger);">This passcode is shown ONCE. We don\'t store it in plaintext. Email-OTP login is coming in a future update.</div>'
+      + '</div>'
+      + '<div style="margin-top:22px;text-align:center;">'
+      +   '<a class="btn btn-primary" href="' + escapeHtml(plannerUrl) + '" style="text-decoration:none;">Go to my planner →</a>'
+      + '</div>';
+    document.querySelectorAll('.step').forEach(function (s) { s.classList.remove('active'); });
+    document.getElementById('progress').style.display = 'none';
+    document.querySelector('.step-counter').style.display = 'none';
+    el.style.display = 'block';
+    el.scrollIntoView({ behavior: 'smooth' });
+
+    // Wire copy buttons
+    el.querySelectorAll('[data-copy]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var val = btn.getAttribute('data-copy');
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(val).then(function () {
+            var orig = btn.textContent;
+            btn.textContent = '✓ Copied';
+            setTimeout(function () { btn.textContent = orig; }, 1800);
+          });
+        }
+      });
+    });
+  }
 
   // ---------------------------------------------------- boot
   document.addEventListener('DOMContentLoaded', function () {

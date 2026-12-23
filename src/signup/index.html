@@ -310,6 +310,40 @@
     .photo-dropzone.uploading .photo-dropzone-inner::after {
       content: 'Uploading…'; display: block; margin-top: 10px; color: var(--accent); font-size: 12px;
     }
+
+    /* ===== Success screen (post-INSERT) ===== */
+    .success-row {
+      margin-bottom: 18px;
+      padding: 14px 16px;
+      background: var(--bg-warm);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line);
+    }
+    .success-label {
+      font-size: 12px; font-weight: 600; color: var(--muted);
+      letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 8px;
+    }
+    .success-value { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .success-value code {
+      flex: 1; min-width: 180px; padding: 8px 10px;
+      background: var(--card); border: 1px solid var(--line);
+      border-radius: 8px; font-family: ui-monospace, 'Menlo', monospace;
+      font-size: 13px; color: var(--ink); word-break: break-all;
+    }
+    .success-value code.passcode-code {
+      font-size: 20px; font-weight: 700; letter-spacing: 3px;
+      text-align: center; color: var(--accent);
+    }
+    .chip {
+      padding: 7px 12px; border-radius: 8px; border: 1px solid var(--line-strong);
+      background: var(--card); color: var(--ink-soft);
+      font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: none;
+      transition: border-color 0.12s, background 0.12s;
+      font-family: inherit;
+    }
+    .chip:hover { border-color: var(--accent); color: var(--accent); }
+    .chip-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .chip-primary:hover { background: var(--accent-dk); color: #fff; }
   </style>
 </head>
 <body>
@@ -508,6 +542,9 @@
         <button class="btn btn-primary" id="payBtn" onclick="wizardFinish()">Launch my site →</button>
       </div>
     </div>
+
+    <!-- ============ SUCCESS · populated by wizard.js on INSERT ok ============ -->
+    <div id="success" style="display:none;"></div>
 
   </div>
 
