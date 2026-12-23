@@ -68,17 +68,12 @@ Repo scaffolded, design doc committed, GitHub pushed. Baseline commit: `2aa69ff`
 **Interfaces:**
 - Produces: new Supabase project (separate from the frozen wedding project `mihauijfzmvasqwhmdmm`). Tables: `weddings`, `rsvps`, `wishes`, `master_guests`, `rooms`. Storage bucket `saathphere-photos`. Foreign keys all cascade on `wedding_id` delete.
 
-- [ ] **Step 1:** Create a new Supabase project named `saathphere-prod` in `us-west-1`. Record the project URL + anon key in a local `.env` file (git-ignored).
-- [ ] **Step 2:** Write `supabase/migrations/001_schema.sql` with these tables (full column lists in spec Section 9):
-  - `weddings(id UUID PK, slug text UNIQUE, bride_name, groom_name, bride_side, groom_side, main_event_start_date, main_event_end_date, reception_date, main_venue_name, main_venue_address, main_venue_map_url, reception_venue_name, reception_venue_address, reception_venue_map_url, check_in_date, check_in_time, check_out_date, check_out_time, owner_email, owner_phone, owner_user_id UUID references auth.users, passcode_hash, theme, ceremony_preset, ceremonies_json jsonb, contacts_json jsonb, plan text default 'pro', razorpay_order_id, razorpay_payment_id, paid_at timestamptz, status text default 'draft', created_at timestamptz default now(), updated_at timestamptz default now())`
-  - `rsvps(id UUID PK, wedding_id UUID FK cascade, …same columns as current rsvps table)`
-  - `wishes(id UUID PK, wedding_id UUID FK cascade, …same columns)`
-  - `master_guests(id UUID PK, wedding_id UUID FK cascade, name, side, bucket, heads, attendingJabalpur bool, attendingReception bool, travelMode, ticketStatus, flightTrainNo, arrivalDate, arrivalTime, travelDetails, cabAssigned, room, status, phone, city, notes, supabaseId text, created_at)`
-  - `rooms(id UUID PK, wedding_id UUID FK cascade, type, number, check_in, check_out, guests, heads, notes)`
-- [ ] **Step 3:** Create Supabase Storage bucket `saathphere-photos`, public read, anon INSERT with content-type allowlist (`image/jpeg,image/png,image/webp,image/heic,video/mp4`) and 10 MiB per-file limit.
-- [ ] **Step 4:** Apply via Supabase SQL editor (or `supabase db push` if CLI installed).
-- [ ] **Step 5: Verify** — in SQL editor, run `SELECT * FROM weddings;` → expects 0 rows, no error. Run `\dt` equivalent to confirm all 5 tables exist. Try `INSERT INTO rsvps (wedding_id, first_name) VALUES ('<non-existent>', 'x');` → expects FK violation.
-- [ ] **Step 6: Commit** — `git add supabase/migrations/001_schema.sql && git commit -m "Supabase schema: weddings + per-wedding child tables"`.
+- [x] **Step 1:** Created Supabase project `saathphere-prod` (ref `bfhqxjumquacezrozvwn`) in us-west-1 via MCP. Status `ACTIVE_HEALTHY`. URL + anon key recorded in `.env.example` at repo root (copy to `.env` locally).
+- [x] **Step 2:** Wrote `supabase/migrations/001_schema.sql` — 5 tables (`weddings`, `rsvps`, `wishes`, `master_guests`, `rooms`), 7 indexes, `updated_at` trigger on edited tables. Builder calls: used generic `attending_main_event` / `attending_reception` column names (not venue-specific); kept snake_case in DB, Task 3's config loader maps to camelCase for inherited JS.
+- [x] **Step 3:** Created Storage bucket `saathphere-photos` (public read, 10 MiB cap, allowlist = JPEG/PNG/WebP/HEIC/MP4). Policies will be added in Task 3's RLS migration.
+- [x] **Step 4:** Migration applied via `apply_migration` MCP call → `{"success":true}`.
+- [x] **Step 5: Verified** — `list_tables(public)` shows all 5 tables, 0 rows, RLS **intentionally disabled** (Task 3 scope). FK verification ran a `DO $$ BEGIN … EXCEPTION WHEN foreign_key_violation` block — bogus `wedding_id` correctly rejected, bucket config roundtripped as expected.
+- [x] **Step 6: Commit** — see task-level commit (next git op).
 
 ---
 

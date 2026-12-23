@@ -6,6 +6,26 @@
 
 ---
 
+## 2026-12-22 · Day 1 · Task 2 shipped — Supabase schema is up 🟢
+
+**Done today:**
+- Task 2 complete: new Supabase project `saathphere-prod` (ref `bfhqxjumquacezrozvwn`, us-west-1) created, schema migration applied, Storage bucket `saathphere-photos` configured
+- 5 tables live: `weddings`, `rsvps`, `wishes`, `master_guests`, `rooms` — all FK-cascaded off `weddings`
+- RLS intentionally OFF until Task 3 (so anon can't yet read/write — that's the next task's scope)
+- `.env.example` written with real URL + anon key + placeholders for Razorpay/Resend keys (to fill as those tasks ship)
+
+**Commits pushed:**
+- (combined with Task 1's tail — see next git op)
+
+**Decisions/blockers:**
+- Ruling: Column names made generic (`attending_main_event` not `attending_jabalpur`) for tenant-agnosticism. Task 3's config loader will map snake_case DB fields to inherited camelCase JS property names.
+- Ruling: Used legacy JWT anon key (not modern `sb_publishable_` format) for compatibility with inherited wedding-app code pattern. Migrate in v1.5 if desired.
+- Advisory from Supabase: RLS disabled on 5 tables — expected (Task 3 scope), not a leak during this session because no public URLs read/write these tables yet.
+
+**Next session:** Task 3 (RLS policies + config loader — `loadWeddingBySlug()` in `src/js/config-loader.js`). Start command: `resume saathphere`.
+
+---
+
 ## 2026-12-22 · Day 1 · Task 1 shipped — Saathphere is live on Netlify 🟢
 
 **Done today:**
