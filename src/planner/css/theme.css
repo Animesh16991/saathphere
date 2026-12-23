@@ -1288,3 +1288,64 @@ table tr:hover td {
   font-size: 13px;
   color: var(--muted);
 }
+
+/* ============================================================================
+   TASK 4 · THEME PRESETS
+   Four presets activated by `data-theme="…"` on <html>. The config-loader
+   sets this attr based on the tenant's chosen theme. Default is `crimson-gold`
+   (no attr set → root :root values above).
+   ============================================================================ */
+
+/* ----- Teal-Rose · modern & fresh ----------------------------------------- */
+html[data-theme="teal-rose"] {
+  --forest:       #0F5F5F;   /* deep teal */
+  --forest-dk:    #06403F;   /* darker teal */
+  --forest-lt:    #2E8585;   /* lighter teal */
+  --sage:         #D97485;   /* dusty rose */
+  --sage-lt:      #FDE9EC;   /* blush cream */
+  --sage-dk:      #B45163;
+  --marigold:     #D97485;
+  --marigold-lt:  #F0A8B3;
+  --gold:         #B8936E;   /* rose-gold */
+  --gold-lt:      #D9BFA3;
+  --gold-dk:      #8D6F52;
+  --ivory:        #FDF8F6;
+  --ivory-warm:   #F6EBE6;
+  --peach-mist:   #FBF1EC;
+}
+
+/* ----- Forest-Ivory · serene & garden ------------------------------------- */
+html[data-theme="forest-ivory"] {
+  --forest:       #2C5F2D;   /* forest green */
+  --forest-dk:    #184019;
+  --forest-lt:    #4F8552;
+  --sage:         #C0A96B;   /* muted gold */
+  --sage-lt:      #F5EEDE;
+  --sage-dk:      #8E7B48;
+  --marigold:     #D9B55A;
+  --marigold-lt:  #EAD38F;
+  --gold:         #B8923D;
+  --gold-lt:      #D9BC6E;
+  --gold-dk:      #80651F;
+  --ivory:        #F8F5EC;
+  --ivory-warm:   #EEE8D7;
+  --peach-mist:   #F2ECDC;
+}
+
+/* ----- Blush-Navy · sophisticated & modern -------------------------------- */
+html[data-theme="blush-navy"] {
+  --forest:       #1B2A5F;   /* deep navy */
+  --forest-dk:    #0C1B47;
+  --forest-lt:    #3E4F8F;
+  --sage:         #E4A5A8;   /* soft blush pink */
+  --sage-lt:      #FBECED;
+  --sage-dk:      #B4807E;
+  --marigold:     #E4A5A8;
+  --marigold-lt:  #F0C9CB;
+  --gold:         #B8936E;
+  --gold-lt:      #D9BFA3;
+  --gold-dk:      #8D6F52;
+  --ivory:        #FDF9F7;
+  --ivory-warm:   #F4ECE7;
+  --peach-mist:   #FAF0EC;
+}

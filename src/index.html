@@ -44,6 +44,46 @@
       --font-sans: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     }
 
+    /* Task 4 · invite theme presets. Activated via data-theme on <html>.
+       Default (no attr) = crimson-gold. config-loader.js sets the attr
+       based on the tenant's chosen theme row. */
+    html[data-theme="teal-rose"] {
+      --bg-backdrop: #E6DDD2;
+      --bg-ivory:    #FDF8F6;
+      --surface:     #FFFFFF;
+      --surface-warm:#F6EBE6;
+      --crimson:     #0F5F5F;
+      --crimson-dark:#06403F;
+      --gold:        #B8936E;
+      --gold-dark:   #8D6F52;
+      --gold-light:  #D9BFA3;
+      --gold-border: rgba(184, 147, 110, 0.38);
+    }
+    html[data-theme="forest-ivory"] {
+      --bg-backdrop: #E8DFC7;
+      --bg-ivory:    #F8F5EC;
+      --surface:     #FFFFFF;
+      --surface-warm:#EEE8D7;
+      --crimson:     #2C5F2D;
+      --crimson-dark:#184019;
+      --gold:        #B8923D;
+      --gold-dark:   #80651F;
+      --gold-light:  #D9BC6E;
+      --gold-border: rgba(184, 146, 61, 0.38);
+    }
+    html[data-theme="blush-navy"] {
+      --bg-backdrop: #E0DACC;
+      --bg-ivory:    #FDF9F7;
+      --surface:     #FFFFFF;
+      --surface-warm:#F4ECE7;
+      --crimson:     #1B2A5F;
+      --crimson-dark:#0C1B47;
+      --gold:        #B8936E;
+      --gold-dark:   #8D6F52;
+      --gold-light:  #D9BFA3;
+      --gold-border: rgba(184, 147, 110, 0.38);
+    }
+
     *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
