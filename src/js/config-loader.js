@@ -89,6 +89,7 @@
       ceremonies:         ceremonies,   // null → consumer picks preset default
       contacts:           contacts,
       passcodeHash:       row.passcode_hash,
+      coverPhotoUrl:      row.cover_photo_url || '',
       status:             row.status,
       createdAt:          row.created_at
     };

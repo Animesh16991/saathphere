@@ -1561,6 +1561,24 @@
           setText('.venue-name-serif', cfg.mainVenue.name);
           if (cfg.mainVenue.address) setText('.venue-address-line', cfg.mainVenue.address);
         }
+        // Swap the cover photo if the tenant uploaded one in the wizard.
+        if (cfg.coverPhotoUrl) {
+          // The invite template has a cover <img> near the top with
+          // alt text "Mitali and Animesh" (and a venue photo lower down).
+          // Target the first img.cover-photo OR the first <img> inside the
+          // cover container — both selectors kept for resilience.
+          var coverImgs = document.querySelectorAll('.cover-photo img, img.cover-photo, .page.cover img');
+          coverImgs.forEach(function (img, idx) {
+            if (idx === 0) {
+              img.src = cfg.coverPhotoUrl;
+              img.alt = couple;
+            }
+          });
+          // Also swap apple-touch-icon so phones get the right icon when
+          // "Add to Home Screen" is used.
+          var icon = document.querySelector('link[rel="apple-touch-icon"]');
+          if (icon) icon.setAttribute('href', cfg.coverPhotoUrl);
+        }
       }
 
       if (!window.saathphereReady) return;   // config-loader didn't initialize
