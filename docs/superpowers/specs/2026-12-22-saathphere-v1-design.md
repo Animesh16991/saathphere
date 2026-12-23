@@ -409,4 +409,42 @@ The following are my proposals; a sensible builder can confirm or swap without n
 
 ---
 
-*End of design doc. Awaiting builder-check review, then Animesh approval, then invoke `/superpowers:writing-plans` for the task-by-task plan.*
+---
+
+## 14. Resolved Open Questions (post-reviewer)
+
+Builder-check sub-agent surfaced 9 questions. Four were Animesh-only decisions (resolved below); five were builder-level calls (also recorded here so the implementer sees them).
+
+### 14.1 Animesh's decisions
+
+**Q1 · Dogfood: does the Jan 22–25 wedding run on Saathphere?**
+**No.** Animesh's own wedding stays on the frozen `C:\Users\anime\Desktop\wedding\` codebase and the existing Supabase project (`mihauijfzmvasqwhmdmm`) through Jan 25. Saathphere is built in parallel but never serves his actual guests. **Hard code-freeze date for the wedding codebase: Jan 15, 2027** — zero touches after that until post-wedding. Consequence: no data-migration ETL is needed (reviewer's Q2 is moot).
+
+**Q2 · Currency UX for international buyers.**
+Razorpay charges in **INR** at settlement. Landing page and checkout display `₹2,999 (~$35, billed in INR)` with a one-line note explaining FX conversion is done by the buyer's card issuer (typically 1-3% hidden markup). No USD settlement in v1.
+
+**Q3 · Refund / cancellation policy.**
+- Full refund within **7 days** of purchase, no questions asked.
+- After 7 days: **no refund**, but data export provided (JSON + PDF of guest list).
+- Date, venue, and ceremony-detail changes: **free and unlimited**, any time, no paywall.
+- Explicit no-refund if the wedding itself is cancelled after the 7-day window.
+This language goes into the ToS before Razorpay KYC is submitted.
+
+**Q4 · Account recovery.**
+- Signup wizard requires **both** email and WhatsApp number.
+- Login OTP can be received via **either** channel.
+- If both are lost: support-mediated manual reset — owner verifies via name + phone-number tail + Razorpay payment reference, then Animesh (or brother) resets the email on the row.
+
+### 14.2 Builder calls (sensible defaults, not Animesh-level decisions)
+
+| Topic | Call |
+|---|---|
+| **Slug reservation** | Atomic DB `UNIQUE` constraint on `weddings.slug`. Collisions auto-append `-2`, `-3`. User can preview + edit slug in wizard Step 4 before paying; the reservation only commits on payment success. No pre-pay squatting possible. |
+| **Guest-link privacy** | Invite link (`/<slug>/`) is **bearer-token**: anyone with the URL sees the invite and can RSVP. Owner planner (`/<slug>/planner/`) is email-OTP gated. The `passcode_hash` column stays only for an optional guest-portal passcode (owner can enable for events where they want a lightweight guard; v1 ships with it OFF by default). |
+| **Realtime sync** | Keep proven 30-s polling (`setInterval(fetchRsvps, 30000)`) from the current wedding app. Supabase Realtime subscriptions are deferred to v2 (free-tier concurrent-client limits + extra RLS complexity). |
+| **Photo album trust** | 10 MB per file hard cap. Content-type allowlist: JPEG, PNG, WebP, HEIC, MP4. Supabase Storage rate limit 20 uploads per IP per hour. No AI content moderation in v1 — add Cloudflare Images in v1.5 if abuse surfaces. Each `wedding_id` gets a dedicated subfolder with signed-URL access; files never served from a global path. |
+| **Data migration** | Not needed (per Q1 outcome). Current wedding stays on `mihauijfzmvasqwhmdmm`. Saathphere creates a fresh Supabase project with the schema in Section 9. |
+
+---
+
+*End of design doc, v1.0. Approved by Animesh 2026-12-22. Next step: invoke `/superpowers:writing-plans` to turn this into a concrete 2-3 week task plan.*
