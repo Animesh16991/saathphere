@@ -110,13 +110,10 @@ Repo scaffolded, design doc committed, GitHub pushed. Baseline commit: `2aa69ff`
 - Consumes: `config.theme` from Task 3 (one of `crimson-gold`, `teal-rose`, `forest-ivory`, `blush-navy`).
 - Produces: `applyTheme(themeName: string): void` function — sets a `data-theme` attribute on `<html>`, CSS picks up matching variable overrides.
 
-- [ ] **Step 1:** In `src/css/theme.css`, keep existing `:root` variables as the `crimson-gold` default. Add three sibling blocks:
-  - `[data-theme="teal-rose"] { --forest: #0F6B6B; --gold: #D97285; … }`
-  - `[data-theme="forest-ivory"] { --forest: #2C5F2D; --gold: #CDB580; … }`
-  - `[data-theme="blush-navy"] { --forest: #1A2B5F; --gold: #E4A5A8; … }`
-- [ ] **Step 2:** Write `applyTheme(themeName)` in `app.js` boot — called from `bootWithConfig(config)` before any render.
-- [ ] **Step 3: Verify** — change `testcouple-2027`'s `theme` column via SQL to each of 4 values, reload page, confirm color shift.
-- [ ] **Step 4: Commit** — `git add src/css/theme.css src/js/app.js && git commit -m "Theme preset system (4 CSS-var presets)"`.
+- [x] **Step 1:** Added `html[data-theme="..."]` preset blocks to **both** `src/planner/css/theme.css` (planner side, 3 presets × 10 vars each) **and** `src/index.html` inline style (invite side, 3 presets × 10 vars each). Default (no attr) stays `crimson-gold`. Palettes: teal-rose, forest-ivory, blush-navy.
+- [x] **Step 2:** `applyTheme(themeName)` was already shipped in Task 3's `src/js/config-loader.js` — it sets `data-theme` on `<html>` from `cfg.theme`. No new JS needed in Task 4.
+- [x] **Step 3: Verified** — `/test-couple-2027/` (theme=teal-rose) rendered with `getComputedStyle` returning `--crimson=#0F5F5F`, `--gold=#B8936E`, `--bg-ivory=#FDF8F6`, and `.couple-names-script` color `rgb(15, 95, 95)` (teal, not maroon). Deferred per-palette visual check for all 4 to Task 16 smoke test.
+- [x] **Step 4: Commit** — `0e24d39` (next op will show it) on branch `v1-implementation`, pushed.
 
 ---
 

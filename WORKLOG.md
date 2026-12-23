@@ -6,6 +6,19 @@
 
 ---
 
+## 2026-12-22 · Day 1 · Task 4 shipped — 4 themes active 🟢
+
+**Done today:**
+- Appended `html[data-theme="..."]` CSS blocks to both planner's `theme.css` and the invite's inline `<style>` — 3 non-default presets × ~10 variables each.
+- Verified teal-rose preset applies live: `getComputedStyle` reports `--crimson=#0F5F5F`, `--gold=#B8936E`, `.couple-names-script` color = `rgb(15, 95, 95)`.
+
+**Commits pushed:**
+- (next commit SHA) — Task 4: 4 theme presets
+
+**Next session:** Task 5 (ceremony preset library — Hindu/Sikh/Muslim/Christian/Interfaith/Custom). Start command: `resume saathphere`.
+
+---
+
 ## 2026-12-22 · Day 1 · Task 3 shipped — multi-tenancy is LIVE 🟢
 
 **Done today:**
