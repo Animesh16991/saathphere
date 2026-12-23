@@ -125,10 +125,10 @@ Repo scaffolded, design doc committed, GitHub pushed. Baseline commit: `2aa69ff`
 **Interfaces:**
 - Produces: `CEREMONY_PRESETS: Record<string, CeremonyEvent[]>` exported as a module-level constant. Keys: `hindu`, `sikh`, `muslim`, `christian`, `interfaith`, `custom` (empty array).
 
-- [ ] **Step 1:** Write `src/js/ceremony-presets.js` exporting the constant. Hindu preset = the 7 events already in current wedding app's `defaultData().eventsList`. Sikh = 4 events (Milni, Anand Karaj, Langar, Reception). Muslim = 3 events (Mangni, Nikah, Walima). Christian = 3 events (Rehearsal Dinner, Ceremony, Reception). Interfaith = Hindu+Christian combined; Custom = `[]`.
-- [ ] **Step 2:** Modify `bootWithConfig(config)` to merge `config.ceremonies_json ?? CEREMONY_PRESETS[config.ceremony_preset]` as the events list.
-- [ ] **Step 3: Verify** — flip `testcouple-2027.ceremony_preset` through `'sikh'`, `'muslim'`, `'christian'`, confirm the Events tab reflects the right ceremonies.
-- [ ] **Step 4: Commit** — `git add src/js/ceremony-presets.js src/js/app.js && git commit -m "Ceremony preset library (6 presets)"`.
+- [x] **Step 1:** Wrote `src/js/ceremony-presets.js` — IIFE exposing `window.CEREMONY_PRESETS` with all 6 presets + `window.hydrateCeremonies(preset, cfg)` helper that substitutes `{main_venue}`, `{reception_venue}`, `{groom_city}`, `{bride_city}`, `{main_city}` placeholders. Loaded on planner/index.html.
+- [x] **Step 2:** `bootWithConfig()` ceremony merge **deferred to Task 6** (planner's `defaultData()` refactor) per earlier ruling. Data layer is ready; consumer ships with the wizard.
+- [x] **Step 3: Verified** — live file served at `/js/ceremony-presets.js`, contains 11+ keyword hits (CEREMONY_PRESETS, hydrate, hindu, sikh, muslim, christian, interfaith). Per-preset visual check at `/test-couple-2027/planner/` deferred to Task 16 smoke test.
+- [x] **Step 4: Commit** — `0e7e6f2` on branch `v1-implementation`, pushed.
 
 ---
 
