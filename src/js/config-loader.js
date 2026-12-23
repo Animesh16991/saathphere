@@ -88,7 +88,8 @@
       ceremonyPreset:     row.ceremony_preset || 'hindu',
       ceremonies:         ceremonies,   // null → consumer picks preset default
       contacts:           contacts,
-      passcodeHash:       row.passcode_hash,
+      passcodeHash:       row.passcode_hash,            // owner passcode
+      viewerPasscodeHash: row.viewer_passcode_hash,     // guest / lightweight view
       coverPhotoUrl:      row.cover_photo_url || '',
       status:             row.status,
       createdAt:          row.created_at

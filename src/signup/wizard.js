@@ -370,11 +370,16 @@
     btn.disabled = true;
     btn.textContent = 'Creating your site…';
 
-    // Generate owner passcode + hash. Owner uses this to log into the planner
-    // until Task 9 ships email OTP. Hash goes to DB; plaintext goes to the
-    // success screen for the owner to copy.
+    // Generate BOTH passcodes:
+    //   owner  → full planner (budget, vendors, tasks)
+    //   viewer → lightweight guest-side planner view (schedule, who's attending)
+    // Owner uses these until Task 9 ships email OTP. Hashes go to DB;
+    // plaintexts appear on the success screen for the owner to save+share.
     var passcode = randomPasscode();
+    var viewerPasscode = randomPasscode();
+    while (viewerPasscode === passcode) viewerPasscode = randomPasscode();
     var passcodeHash = await sha256(passcode);
+    var viewerPasscodeHash = await sha256(viewerPasscode);
 
     // Build the insert payload matching the weddings schema. Status='paid' is
     // the Task-6 TEST shortcut; Task 7-8 moves this to draft + Razorpay flow.
@@ -403,6 +408,7 @@
       contacts_json:            contacts,
       cover_photo_url:          state.coverPhotoUrl || null,
       passcode_hash:            passcodeHash,
+      viewer_passcode_hash:     viewerPasscodeHash,
       status:                   'paid',    // Task-6 shortcut; Task 8 webhook will own this
       paid_at:                  new Date().toISOString()
     };
@@ -437,7 +443,7 @@
       // owner a copy of their invite link + planner link + passcode in
       // one place. Auto-redirect had them landing on the guest invite
       // with no way back to the planner.
-      showSuccess(created && created.slug ? created.slug : slug, passcode);
+      showSuccess(created && created.slug ? created.slug : slug, passcode, viewerPasscode);
     } catch (e) {
       btn.disabled = false;
       btn.textContent = 'Launch my site →';
@@ -446,7 +452,7 @@
   };
 
   // --------------------------------------------- post-signup success screen
-  function showSuccess(slug, passcode) {
+  function showSuccess(slug, ownerPasscode, viewerPasscode) {
     var inviteUrl  = window.location.origin + '/' + slug + '/';
     var plannerUrl = window.location.origin + '/' + slug + '/planner/';
     var el = document.getElementById('success');
@@ -454,8 +460,9 @@
       + '<div style="text-align:center;margin-bottom:22px;">'
       +   '<div style="font-size:48px;line-height:1;margin-bottom:10px;">🎉</div>'
       +   '<h1 class="step-title">Your wedding site is live</h1>'
-      +   '<p class="step-sub" style="margin-bottom:0;">Save these three things — you\'ll need them.</p>'
+      +   '<p class="step-sub" style="margin-bottom:0;">Save these — you\'ll need them to log in.</p>'
       + '</div>'
+
       + '<div class="success-row">'
       +   '<div class="success-label">💌 Invite link — share with guests on WhatsApp</div>'
       +   '<div class="success-value">'
@@ -464,24 +471,39 @@
       +     '<a class="chip chip-primary" href="' + escapeHtml(inviteUrl) + '" target="_blank">Open ↗</a>'
       +   '</div>'
       + '</div>'
+
       + '<div class="success-row">'
-      +   '<div class="success-label">🎛️ Owner dashboard — this is your planner</div>'
+      +   '<div class="success-label">🎛️ Planner link (both passcodes open this URL)</div>'
       +   '<div class="success-value">'
       +     '<code>' + escapeHtml(plannerUrl) + '</code>'
       +     '<button class="chip" data-copy="' + escapeHtml(plannerUrl) + '">Copy</button>'
       +     '<a class="chip chip-primary" href="' + escapeHtml(plannerUrl) + '" target="_blank">Open ↗</a>'
       +   '</div>'
       + '</div>'
-      + '<div class="success-row">'
-      +   '<div class="success-label">🔑 Your login passcode — save this NOW</div>'
+
+      + '<div class="success-row" style="border-color:var(--accent);background:var(--accent-lt);">'
+      +   '<div class="success-label" style="color:var(--accent-dk);">🔑 OWNER passcode — keep PRIVATE</div>'
       +   '<div class="success-value">'
-      +     '<code class="passcode-code">' + escapeHtml(passcode) + '</code>'
-      +     '<button class="chip" data-copy="' + escapeHtml(passcode) + '">Copy</button>'
+      +     '<code class="passcode-code">' + escapeHtml(ownerPasscode) + '</code>'
+      +     '<button class="chip" data-copy="' + escapeHtml(ownerPasscode) + '">Copy</button>'
       +   '</div>'
-      +   '<div class="field-sub" style="margin-top:6px;color:var(--danger);">This passcode is shown ONCE. We don\'t store it in plaintext. Email-OTP login is coming in a future update.</div>'
+      +   '<div class="field-sub" style="margin-top:6px;">Full access: edit guests, budget, vendors, rooms. Only you + Mitali should have this.</div>'
       + '</div>'
-      + '<div style="margin-top:22px;text-align:center;">'
+
+      + '<div class="success-row">'
+      +   '<div class="success-label">👥 GUEST passcode — share with attendees</div>'
+      +   '<div class="success-value">'
+      +     '<code class="passcode-code" style="color:var(--gold-dark);">' + escapeHtml(viewerPasscode) + '</code>'
+      +     '<button class="chip" data-copy="' + escapeHtml(viewerPasscode) + '">Copy</button>'
+      +   '</div>'
+      +   '<div class="field-sub" style="margin-top:6px;">Lightweight view: schedule, who\'s attending, wishes, photos. No budget or planning tools.</div>'
+      + '</div>'
+
+      + '<div class="field-sub" style="margin-top:14px;padding:10px 12px;background:#FFF8E1;border-radius:8px;border:1px solid #FFE082;color:#8B6508;">⚠ Both passcodes are shown <strong>ONCE</strong>. Save them in a password manager or note now. Email-OTP login is coming in a future update.</div>'
+
+      + '<div style="margin-top:22px;text-align:center;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">'
       +   '<a class="btn btn-primary" href="' + escapeHtml(plannerUrl) + '" style="text-decoration:none;">Go to my planner →</a>'
+      +   '<a class="btn btn-ghost" href="' + escapeHtml(inviteUrl) + '" target="_blank" style="text-decoration:none;color:var(--accent);">See my invite ↗</a>'
       + '</div>';
     document.querySelectorAll('.step').forEach(function (s) { s.classList.remove('active'); });
     document.getElementById('progress').style.display = 'none';
